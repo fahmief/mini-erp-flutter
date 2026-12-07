@@ -1,3 +1,5 @@
+import 'inventory.dart';
+
 class SaleItemInput {
   const SaleItemInput({required this.productId, required this.quantity});
 
@@ -7,15 +9,16 @@ class SaleItemInput {
 
 class SaleItem {
   const SaleItem({
-    required this.productId,
+    required this.product,
     required this.quantity,
     required this.unitPrice,
   });
 
-  final int productId;
+  final Product product;
   final int quantity;
   final int unitPrice;
 
+  int get productId => product.id;
   BigInt get subtotal => BigInt.from(quantity) * BigInt.from(unitPrice);
 }
 
@@ -36,4 +39,6 @@ BigInt totalSaleItems(Iterable<SaleItem> items) {
 
 abstract interface class SalesRepository {
   Future<Sale> saveSale(List<SaleItemInput> items);
+
+  Future<List<Sale>> listSalesForDay(DateTime day);
 }

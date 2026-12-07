@@ -8,6 +8,8 @@ import 'src/inventory_forms.dart';
 import 'src/inventory_pages.dart';
 import 'src/inventory_view_model.dart';
 import 'src/sales.dart';
+import 'src/sales_history_page.dart';
+import 'src/sales_history_view_model.dart';
 import 'src/sales_page.dart';
 
 void main() {
@@ -67,17 +69,20 @@ class _InventoryHome extends StatefulWidget {
 
 class _InventoryHomeState extends State<_InventoryHome> {
   late final InventoryViewModel _model;
+  late final SalesHistoryViewModel _history;
   _ErpPage _page = _ErpPage.products;
 
   @override
   void initState() {
     super.initState();
     _model = InventoryViewModel(widget.repository, widget.salesRepository);
+    _history = SalesHistoryViewModel(widget.salesRepository);
     unawaited(_model.refresh());
   }
 
   @override
   void dispose() {
+    _history.dispose();
     _model.dispose();
     super.dispose();
   }
@@ -111,29 +116,37 @@ class _InventoryHomeState extends State<_InventoryHome> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<Sale> _saveSale(List<SaleItemInput> items) async {
+    final sale = await _model.saveSale(items);
+    if (mounted && _page == _ErpPage.history) unawaited(_history.refresh());
+    return sale;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _model,
       builder: (context, _) {
+        final isHistory = _page == _ErpPage.history;
         return Scaffold(
           appBar: AppBar(title: Text(_page.title)),
           body: SafeArea(
             top: false,
             child: Column(
               children: [
-                if (_model.loadError case final error?)
-                  MaterialBanner(
-                    content: Text(error),
-                    actions: [
-                      TextButton(
-                        onPressed: _model.refresh,
-                        child: const Text('Coba lagi'),
-                      ),
-                    ],
-                  ),
+                if (!isHistory)
+                  if (_model.loadError case final error?)
+                    MaterialBanner(
+                      content: Text(error),
+                      actions: [
+                        TextButton(
+                          onPressed: _model.refresh,
+                          child: const Text('Coba lagi'),
+                        ),
+                      ],
+                    ),
                 Expanded(
-                  child: _model.loading && _model.stock.isEmpty
+                  child: !isHistory && _model.loading && _model.stock.isEmpty
                       ? const Center(child: CircularProgressIndicator())
                       : Center(
                           child: ConstrainedBox(
@@ -154,8 +167,9 @@ class _InventoryHomeState extends State<_InventoryHome> {
                                 SalesPage(
                                   stock: _model.stock,
                                   saving: _model.saving,
-                                  onSave: _model.saveSale,
+                                  onSave: _saveSale,
                                 ),
+                                SalesHistoryPage(model: _history),
                               ],
                             ),
                           ),
@@ -187,6 +201,9 @@ class _InventoryHomeState extends State<_InventoryHome> {
               if (destination == _page) return;
               ScaffoldMessenger.of(context).removeCurrentSnackBar();
               setState(() => _page = destination);
+              if (destination == _ErpPage.history) {
+                unawaited(_history.refresh());
+              }
             },
             destinations: const [
               NavigationDestination(
@@ -204,6 +221,10 @@ class _InventoryHomeState extends State<_InventoryHome> {
                 selectedIcon: Icon(Icons.point_of_sale),
                 label: 'Penjualan',
               ),
+              NavigationDestination(
+                icon: Icon(Icons.receipt_long_outlined),
+                label: 'Riwayat',
+              ),
             ],
           ),
         );
@@ -215,7 +236,8 @@ class _InventoryHomeState extends State<_InventoryHome> {
 enum _ErpPage {
   products('Produk'),
   stock('Stok'),
-  sales('Penjualan');
+  sales('Penjualan'),
+  history('Riwayat');
 
   const _ErpPage(this.title);
   final String title;

@@ -101,4 +101,7 @@ class _InventoryStub implements InventoryRepository, SalesRepository {
   @override
   Future<Sale> saveSale(List<SaleItemInput> items) =>
       throw UnimplementedError();
+
+  @override
+  Future<List<Sale>> listSalesForDay(DateTime day) async => const [];
 }
