@@ -7,6 +7,8 @@ import 'package:mini_erp_toko/src/sales.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'support/legacy_erp_database.dart';
+
 void main() {
   late Database database;
   late SqliteInventoryRepository repository;
@@ -250,65 +252,50 @@ void main() {
     expect((await stockByProduct())[coffee]!.available, 1);
   });
 
-  test('migrasi SQLite versi 1 mempertahankan produk dan barang masuk', () async {
-    final directory = await Directory.systemTemp.createTemp(
-      'mini_erp_migration_',
-    );
-    final file = path.join(directory.path, 'legacy.db');
-    addTearDown(() async {
-      await deleteDatabase(file);
-      await directory.delete();
-    });
-    final legacy = await openDatabase(
-      file,
-      version: 1,
-      onCreate: (db, _) async {
-        await db.execute('''
-          CREATE TABLE products (
-            id INTEGER PRIMARY KEY,
-            sku TEXT NOT NULL UNIQUE CHECK (length(trim(sku)) > 0),
-            name TEXT NOT NULL CHECK (length(trim(name)) > 0),
-            selling_price INTEGER NOT NULL CHECK (selling_price > 0)
-          )
-        ''');
-        await db.execute('''
-          CREATE TABLE stock_receipts (
-            id INTEGER PRIMARY KEY,
-            product_id INTEGER NOT NULL REFERENCES products(id),
-            quantity INTEGER NOT NULL CHECK (quantity > 0),
-            received_at INTEGER NOT NULL
-          )
-        ''');
-        await db.execute(
-          'CREATE INDEX stock_receipts_by_product ON stock_receipts(product_id)',
-        );
-      },
-    );
-    try {
-      await legacy.insert('products', {
-        'id': 17,
-        'sku': 'BISKUIT-01',
-        'name': 'Biskuit',
-        'selling_price': 10000,
+  test(
+    'migrasi SQLite versi 1 mempertahankan produk dan barang masuk',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'mini_erp_migration_',
+      );
+      final file = path.join(directory.path, 'legacy.db');
+      addTearDown(() async {
+        await deleteDatabase(file);
+        await directory.delete();
       });
-      await legacy.insert('stock_receipts', {
-        'product_id': 17,
-        'quantity': 5,
-        'received_at': 1,
-      });
-    } finally {
-      await legacy.close();
-    }
+      final legacy = await openLegacyErpDatabase(file, version: 1);
+      try {
+        await legacy.insert('products', {
+          'id': 17,
+          'sku': 'BISKUIT-01',
+          'name': 'Biskuit',
+          'selling_price': 10000,
+        });
+        await legacy.insert('stock_receipts', {
+          'product_id': 17,
+          'quantity': 5,
+          'received_at': 1,
+        });
+      } finally {
+        await legacy.close();
+      }
 
-    final upgraded = await openErpDatabase(databasePath: file);
-    addTearDown(upgraded.close);
-    final migrated = SqliteInventoryRepository(() async => upgraded);
-    final stock = (await migrated.listStock()).single;
-    expect(await upgraded.getVersion(), 2);
-    expect(stock.product.id, 17);
-    expect(stock.product.sku, 'BISKUIT-01');
-    expect(stock.available, 5);
-    await migrated.saveSale([const SaleItemInput(productId: 17, quantity: 2)]);
-    expect((await migrated.listStock()).single.available, 3);
-  });
+      final upgraded = await openErpDatabase(databasePath: file);
+      addTearDown(upgraded.close);
+      final migrated = SqliteInventoryRepository(() async => upgraded);
+      final stock = (await migrated.listStock()).single;
+      expect(await upgraded.getVersion(), 3);
+      expect(stock.product.id, 17);
+      expect(stock.product.sku, 'BISKUIT-01');
+      expect(stock.product.categoryName, 'Umum');
+      expect(stock.product.unit, 'Pcs');
+      expect(stock.product.minimumStock, 0);
+      expect(stock.product.isActive, isTrue);
+      expect(stock.available, 5);
+      await migrated.saveSale([
+        const SaleItemInput(productId: 17, quantity: 2),
+      ]);
+      expect((await migrated.listStock()).single.available, 3);
+    },
+  );
 }

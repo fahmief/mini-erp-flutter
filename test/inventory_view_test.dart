@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mini_erp_toko/main.dart';
 import 'package:mini_erp_toko/src/inventory.dart';
+import 'package:mini_erp_toko/src/master_data.dart';
 import 'package:mini_erp_toko/src/sales.dart';
 
 void main() {
@@ -10,7 +11,11 @@ void main() {
   ) async {
     final repository = _InventoryStub();
     await tester.pumpWidget(
-      MiniErpApp(repository: repository, salesRepository: repository),
+      MiniErpApp(
+        repository: repository,
+        salesRepository: repository,
+        masterDataRepository: repository,
+      ),
     );
     await tester.pumpAndSettle();
     final search = find.byKey(const ValueKey('product-search'));
@@ -33,7 +38,11 @@ void main() {
   ) async {
     final repository = _InventoryStub();
     await tester.pumpWidget(
-      MiniErpApp(repository: repository, salesRepository: repository),
+      MiniErpApp(
+        repository: repository,
+        salesRepository: repository,
+        masterDataRepository: repository,
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(
@@ -60,7 +69,8 @@ void main() {
   });
 }
 
-class _InventoryStub implements InventoryRepository, SalesRepository {
+class _InventoryStub
+    implements InventoryRepository, SalesRepository, MasterDataRepository {
   int stockWrites = 0;
 
   @override
@@ -89,6 +99,9 @@ class _InventoryStub implements InventoryRepository, SalesRepository {
     required String sku,
     required String name,
     required int sellingPrice,
+    int categoryId = defaultProductCategoryId,
+    String unit = defaultProductUnit,
+    int minimumStock = 0,
   }) => throw UnimplementedError();
 
   @override
@@ -96,6 +109,10 @@ class _InventoryStub implements InventoryRepository, SalesRepository {
     required int productId,
     required String name,
     required int sellingPrice,
+    int? categoryId,
+    String? unit,
+    int? minimumStock,
+    bool? isActive,
   }) => throw UnimplementedError();
 
   @override
@@ -104,4 +121,24 @@ class _InventoryStub implements InventoryRepository, SalesRepository {
 
   @override
   Future<List<Sale>> listSalesForDay(DateTime day) async => const [];
+
+  @override
+  Future<List<MasterDataRecord>> listMasterData(MasterDataKind kind) async => [
+    if (kind == MasterDataKind.category)
+      const MasterDataRecord(
+        id: defaultProductCategoryId,
+        name: defaultProductCategoryName,
+      ),
+  ];
+
+  @override
+  Future<void> saveMasterData(
+    MasterDataKind kind, {
+    int? recordId,
+    required String name,
+    String? code,
+    String? phone,
+    String? address,
+    bool isActive = true,
+  }) => throw UnimplementedError();
 }

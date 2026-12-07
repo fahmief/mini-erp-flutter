@@ -1,15 +1,27 @@
+import 'master_data.dart';
+
 class Product {
   const Product({
     required this.id,
     required this.sku,
     required this.name,
     required this.sellingPrice,
+    this.categoryId = defaultProductCategoryId,
+    this.categoryName = defaultProductCategoryName,
+    this.unit = defaultProductUnit,
+    this.minimumStock = 0,
+    this.isActive = true,
   });
 
   final int id;
   final String sku;
   final String name;
   final int sellingPrice;
+  final int categoryId;
+  final String categoryName;
+  final String unit;
+  final int minimumStock;
+  final bool isActive;
 }
 
 class StockBalance {
@@ -39,12 +51,19 @@ abstract interface class InventoryRepository {
     required String sku,
     required String name,
     required int sellingPrice,
+    int categoryId = defaultProductCategoryId,
+    String unit = defaultProductUnit,
+    int minimumStock = 0,
   });
 
   Future<void> updateProduct({
     required int productId,
     required String name,
     required int sellingPrice,
+    int? categoryId,
+    String? unit,
+    int? minimumStock,
+    bool? isActive,
   });
 
   Future<void> receiveStock({required int productId, required int quantity});

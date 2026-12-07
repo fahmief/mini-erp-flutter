@@ -7,6 +7,9 @@ import 'src/inventory.dart';
 import 'src/inventory_forms.dart';
 import 'src/inventory_pages.dart';
 import 'src/inventory_view_model.dart';
+import 'src/master_data.dart';
+import 'src/master_data_database.dart';
+import 'src/master_data_page.dart';
 import 'src/sales.dart';
 import 'src/sales_history_page.dart';
 import 'src/sales_history_view_model.dart';
@@ -15,7 +18,13 @@ import 'src/sales_page.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final repository = SqliteInventoryRepository(openErpDatabase);
-  runApp(MiniErpApp(repository: repository, salesRepository: repository));
+  runApp(
+    MiniErpApp(
+      repository: repository,
+      salesRepository: repository,
+      masterDataRepository: const SqliteMasterDataRepository(openErpDatabase),
+    ),
+  );
 }
 
 class MiniErpApp extends StatelessWidget {
@@ -23,10 +32,12 @@ class MiniErpApp extends StatelessWidget {
     super.key,
     required this.repository,
     required this.salesRepository,
+    required this.masterDataRepository,
   });
 
   final InventoryRepository repository;
   final SalesRepository salesRepository;
+  final MasterDataRepository masterDataRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +60,7 @@ class MiniErpApp extends StatelessWidget {
       home: _InventoryHome(
         repository: repository,
         salesRepository: salesRepository,
+        masterDataRepository: masterDataRepository,
       ),
     );
   }
@@ -58,10 +70,12 @@ class _InventoryHome extends StatefulWidget {
   const _InventoryHome({
     required this.repository,
     required this.salesRepository,
+    required this.masterDataRepository,
   });
 
   final InventoryRepository repository;
   final SalesRepository salesRepository;
+  final MasterDataRepository masterDataRepository;
 
   @override
   State<_InventoryHome> createState() => _InventoryHomeState();
@@ -75,7 +89,11 @@ class _InventoryHomeState extends State<_InventoryHome> {
   @override
   void initState() {
     super.initState();
-    _model = InventoryViewModel(widget.repository, widget.salesRepository);
+    _model = InventoryViewModel(
+      widget.repository,
+      widget.salesRepository,
+      widget.masterDataRepository,
+    );
     _history = SalesHistoryViewModel(widget.salesRepository);
     unawaited(_model.refresh());
   }
@@ -97,6 +115,15 @@ class _InventoryHomeState extends State<_InventoryHome> {
     if (mounted && saved == true) _showMessage('Produk tersimpan.');
   }
 
+  Future<void> _openMasterData() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => MasterDataPage(repository: widget.masterDataRepository),
+      ),
+    );
+    if (mounted) await _model.refresh();
+  }
+
   Future<void> _openReceipt() async {
     if (_model.saving) return;
     final saved = await showDialog<bool>(
@@ -104,7 +131,10 @@ class _InventoryHomeState extends State<_InventoryHome> {
       barrierDismissible: false,
       builder: (_) => ReceiptDialog(
         model: _model,
-        products: [for (final balance in _model.stock) balance.product],
+        products: [
+          for (final balance in _model.stock)
+            if (balance.product.isActive) balance.product,
+        ],
       ),
     );
     if (mounted && saved == true) _showMessage('Barang masuk tersimpan.');
@@ -129,7 +159,20 @@ class _InventoryHomeState extends State<_InventoryHome> {
       builder: (context, _) {
         final isHistory = _page == _ErpPage.history;
         return Scaffold(
-          appBar: AppBar(title: Text(_page.title)),
+          appBar: AppBar(
+            title: Text(_page.title),
+            actions: [
+              if (_page == _ErpPage.products)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: TextButton.icon(
+                    onPressed: _openMasterData,
+                    icon: const Icon(Icons.layers_outlined),
+                    label: const Text('Master data'),
+                  ),
+                ),
+            ],
+          ),
           body: SafeArea(
             top: false,
             child: Column(
@@ -182,11 +225,16 @@ class _InventoryHomeState extends State<_InventoryHome> {
               ? null
               : switch (_page) {
                   _ErpPage.products => FloatingActionButton.extended(
-                    onPressed: _openEditor,
+                    onPressed: _model.loading && _model.categories.isEmpty
+                        ? null
+                        : _openEditor,
                     icon: const Icon(Icons.add),
                     label: const Text('Tambah produk'),
                   ),
-                  _ErpPage.stock when _model.stock.isNotEmpty =>
+                  _ErpPage.stock
+                      when _model.stock.any(
+                        (balance) => balance.product.isActive,
+                      ) =>
                     FloatingActionButton.extended(
                       onPressed: _openReceipt,
                       icon: const Icon(Icons.move_to_inbox_outlined),

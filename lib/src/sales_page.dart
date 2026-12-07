@@ -36,7 +36,11 @@ class _SalesPageState extends State<SalesPage> {
       context: context,
       barrierDismissible: false,
       builder: (_) => _CartItemDialog(
-        stock: widget.stock,
+        stock: editing
+            ? widget.stock
+            : widget.stock
+                  .where((balance) => balance.product.isActive)
+                  .toList(),
         productId: productId,
         initialQuantity: editing ? _cart[productId]! : 1,
         onSave: (id, quantity) {
@@ -93,6 +97,9 @@ class _SalesPageState extends State<SalesPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hasActiveProduct = widget.stock.any(
+      (balance) => balance.product.isActive,
+    );
     final rows = [
       for (final balance in widget.stock)
         if (_cart[balance.product.id] case final int quantity)
@@ -121,7 +128,7 @@ class _SalesPageState extends State<SalesPage> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _openItem,
+                    onPressed: _busy || !hasActiveProduct ? null : _openItem,
                     icon: const Icon(Icons.add_shopping_cart_outlined),
                     label: const Text('Tambah ke keranjang'),
                   ),
@@ -141,7 +148,11 @@ class _SalesPageState extends State<SalesPage> {
                     ),
                   )
                 else if (_cart.isEmpty)
-                  const InventoryEmptyState(message: 'Keranjang masih kosong.'),
+                  InventoryEmptyState(
+                    message: hasActiveProduct
+                        ? 'Keranjang masih kosong.'
+                        : 'Aktifkan produk dari menu Produk untuk mulai menjual.',
+                  ),
                 for (final row in rows)
                   Card(
                     child: ListTile(

@@ -1,14 +1,21 @@
 import 'package:flutter/foundation.dart';
 
 import 'inventory.dart';
+import 'master_data.dart';
 import 'sales.dart';
 
 class InventoryViewModel extends ChangeNotifier {
-  InventoryViewModel(this._repository, this._salesRepository);
+  InventoryViewModel(
+    this._repository,
+    this._salesRepository,
+    this._masterDataRepository,
+  );
 
   final InventoryRepository _repository;
   final SalesRepository _salesRepository;
+  final MasterDataRepository _masterDataRepository;
   List<StockBalance> _stock = const [];
+  List<MasterDataRecord> _categories = const [];
   bool _loading = false;
   bool _saving = false;
   bool _disposed = false;
@@ -16,6 +23,7 @@ class InventoryViewModel extends ChangeNotifier {
   int _request = 0;
 
   List<StockBalance> get stock => _stock;
+  List<MasterDataRecord> get categories => _categories;
   bool get loading => _loading;
   bool get saving => _saving;
   String? get loadError => _loadError;
@@ -27,9 +35,15 @@ class InventoryViewModel extends ChangeNotifier {
     _notify();
     try {
       final stock = await _repository.listStock();
-      if (request == _request) _stock = List.unmodifiable(stock);
+      final categories = await _masterDataRepository.listMasterData(
+        MasterDataKind.category,
+      );
+      if (request == _request) {
+        _stock = List.unmodifiable(stock);
+        _categories = List.unmodifiable(categories);
+      }
     } catch (_) {
-      if (request == _request) _loadError = 'Data stok gagal dimuat.';
+      if (request == _request) _loadError = 'Data persediaan gagal dimuat.';
     } finally {
       if (request == _request) {
         _loading = false;
@@ -43,6 +57,10 @@ class InventoryViewModel extends ChangeNotifier {
     required String sku,
     required String name,
     required int sellingPrice,
+    required int categoryId,
+    required String unit,
+    required int minimumStock,
+    required bool isActive,
   }) {
     return _save(() {
       if (original == null) {
@@ -50,12 +68,19 @@ class InventoryViewModel extends ChangeNotifier {
           sku: sku,
           name: name,
           sellingPrice: sellingPrice,
+          categoryId: categoryId,
+          unit: unit,
+          minimumStock: minimumStock,
         );
       }
       return _repository.updateProduct(
         productId: original.id,
         name: name,
         sellingPrice: sellingPrice,
+        categoryId: categoryId,
+        unit: unit,
+        minimumStock: minimumStock,
+        isActive: isActive,
       );
     });
   }

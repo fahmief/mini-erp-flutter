@@ -65,7 +65,7 @@ stateDiagram-v2
 - **Penjualan.** Baca saldo ledger untuk gudang terpilih dalam transaksi. Jika jumlah jual tersedia, simpan kepala, detail dengan harga jual saat itu, dan satu mutasi `OUT` per baris. Pemeriksaan saldo dan penulisan selesai dalam satu transaksi.
 - **Otorisasi.** Aksi tulis memakai akun sesi aktif dan diperiksa oleh layanan. Simpan hash kata sandi dengan salt. Aplikasi mengakhiri sesi saat keluar, dan akun nonaktif ditolak saat login atau mencoba aksi.
 
-## ERD
+## ERD target
 
 ```mermaid
 erDiagram
@@ -105,9 +105,17 @@ Aktifkan foreign key dan pertahankan referensi dokumen transaksi. Master yang di
 
 ## Migrasi dari database lama
 
-1. Tambahkan kategori `Umum`, gudang `Gudang Utama`, dan satuan `Pcs` sebagai nilai awal untuk migrasi katalog. Gunakan stok minimum 0. Pertahankan ID, SKU, nama, dan harga produk yang tersimpan.
+1. Skema 3 menambahkan kategori `Umum`, gudang `Gudang Utama`, dan satuan `Pcs` sebagai nilai awal untuk migrasi katalog. Produk lama aktif dan memiliki stok minimum 0. Pertahankan ID, SKU, nama, dan harga produk yang tersimpan.
 2. Saat fitur penerimaan dan ledger diaktifkan, isi gudang asal pada penjualan lama dengan Gudang Utama. Buat satu mutasi `IN` dari setiap baris penerimaan lama dan satu mutasi `OUT` dari setiap detail penjualan lama. Gunakan waktu dan ID dokumen asal.
 3. Ubah pembacaan saldo dan penulisan penjualan ke ledger pada tahap yang sama. Simpan GR sebagai sumber penerimaan baru. Penerimaan dari versi awal tetap tersedia sebagai arsip. Perubahan skema dan pengisian data berjalan berurutan dalam transaksi migrasi.
 4. Cocokkan saldo sebelum dan sesudah migrasi. Uji jalur instalasi baru, upgrade dari database versi 1 dan 2, serta buka ulang database hasil upgrade. Pastikan setiap sumber memiliki satu mutasi.
 
 [Rancangan kebutuhan](prd.md) · [Skenario pengujian](pengujian.md#migrasi-dan-regresi)
+
+## Implementasi tahap Master Data
+
+Skema 3 menyimpan `categories`, `suppliers`, `warehouses`, dan atribut katalog pada `products`. Produk baru memilih kategori aktif. Produk yang sudah terkait kategori nonaktif boleh mempertahankan kategori tersebut saat informasi lain diperbarui.
+
+Produk nonaktif dapat ditelusuri dari katalog, ringkasan stok, dan riwayat. Pemilih barang masuk dan keranjang baru menawarkan produk aktif. Repository memeriksa lagi status produk sebelum mencatat barang masuk atau penjualan agar keranjang yang terbuka sebelumnya ikut divalidasi.
+
+Satuan adalah label satuan dasar produk. Kuantitas lama dibaca sebagaimana tercatat. Ringkasan dan penjualan tahap ini memakai saldo dari penerimaan dan penjualan versi awal. Pada V2-05, ledger menyediakan saldo per gudang bersama alur penerimaan PO. [Roadmap](../roadmap.md#lite-erp-flutter-versi-2)
