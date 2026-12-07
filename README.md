@@ -6,12 +6,12 @@ Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Satu operator toko mem
 
 ## Menjalankan aplikasi
 
-Gunakan Flutter 3.50.2 dan Android SDK Platform 36. Jalankan perintah berikut dari folder proyek dengan emulator aktif. Sesuaikan ID emulator dengan hasil `flutter devices`.
+Gunakan Flutter 3.50.2, Android SDK Platform 36, dan Android NDK 28.2.13676358. Jalankan perintah berikut dari folder proyek dengan emulator atau perangkat Android yang terhubung. Sesuaikan ID perangkat dengan hasil `flutter devices`.
 
 ```powershell
 flutter pub get
 flutter devices
-flutter run -d emulator-5554
+flutter run -d emulator-5560
 ```
 
 Di aplikasi, tambah produk dari tab **Produk**, lalu buka tab **Stok** untuk mencatat barang masuk. Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal. Langkah uji pada emulator ada di [rencana pengujian](docs/pengujian.md).
