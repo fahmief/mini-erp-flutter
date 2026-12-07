@@ -2,19 +2,33 @@
 
 Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Satu operator toko memakai aplikasi Flutter di Android untuk mencatat barang masuk dan penjualan, lalu memeriksa sisa stok dan riwayat transaksi.
 
-**Status proyek** · Tahap persediaan awal. Produk dapat ditambah, dicari, dan diubah. Penerimaan barang dan sisa stok tersimpan di SQLite. Penjualan dan riwayat masuk tahap berikutnya.
+**Status proyek** · Tahap penjualan. Produk, barang masuk, dan penjualan tersimpan di SQLite. Ringkasan menampilkan jumlah masuk, terjual, dan sisa stok. Layar riwayat per tanggal masuk tahap berikutnya.
 
 ## Menjalankan aplikasi
 
-Gunakan Flutter 3.50.2, Android SDK Platform 36, dan Android NDK 28.2.13676358. Jalankan perintah berikut dari folder proyek dengan emulator atau perangkat Android yang terhubung. Sesuaikan ID perangkat dengan hasil `flutter devices`.
+Gunakan Flutter 3.50.2, Android SDK Platform 36, dan Android NDK 28.2.13676358. Jalankan perintah berikut dari terminal VS Code di folder proyek. Setelah menambahkan Flutter ke `PATH` Windows, buka ulang VS Code agar terminal memuatnya.
+
+Jika belum ada emulator atau perangkat Android yang terhubung, nyalakan emulator proyek. Untuk nama emulator lain, lihat ID-nya dengan `flutter emulators`.
+
+```powershell
+flutter emulators --launch Mini_ERP_API_24
+```
+
+Tunggu sampai Android selesai menyala. Pastikan `flutter devices` menampilkan perangkat Android sebelum menjalankan aplikasi.
 
 ```powershell
 flutter pub get
 flutter devices
-flutter run -d emulator-5560
+flutter run
 ```
 
-Di aplikasi, tambah produk dari tab **Produk**, lalu buka tab **Stok** untuk mencatat barang masuk. Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal. Langkah uji pada emulator ada di [rencana pengujian](docs/pengujian.md).
+Jika ada beberapa perangkat Android, pilih satu dengan menambahkan `-d` dan ID dari hasil `flutter devices`. ID perangkat yang sedang menyala bisa berbeda setiap kali emulator dibuka.
+
+Jika versi persediaan masih aktif lewat `flutter run`, tekan `q` di terminal dan jalankan aplikasi lagi. Pembukaan aplikasi menjalankan migrasi SQLite ke versi 2 untuk memakai produk dan penerimaan yang sudah tersimpan.
+
+Tambah produk dari tab **Produk**, lalu catat penerimaan di **Stok**. Di tab **Penjualan**, pilih **Tambah ke keranjang**, isi jumlah jual, lalu pilih **Simpan penjualan**. Aplikasi menampilkan nomor transaksi saat berhasil. Buka **Stok** untuk memeriksa jumlah terjual dan sisanya.
+
+Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal. Langkah uji pada emulator ada di [rencana pengujian](docs/pengujian.md).
 
 `flutter build apk --debug` menghasilkan `build/app/outputs/flutter-apk/app-debug.apk`.
 

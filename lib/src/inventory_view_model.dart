@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import 'inventory.dart';
+import 'sales.dart';
 
 class InventoryViewModel extends ChangeNotifier {
-  InventoryViewModel(this._repository);
+  InventoryViewModel(this._repository, this._salesRepository);
 
   final InventoryRepository _repository;
+  final SalesRepository _salesRepository;
   List<StockBalance> _stock = const [];
   bool _loading = false;
   bool _saving = false;
@@ -64,13 +66,18 @@ class InventoryViewModel extends ChangeNotifier {
     );
   }
 
-  Future<void> _save(Future<void> Function() save) async {
+  Future<Sale> saveSale(List<SaleItemInput> items) {
+    return _save(() => _salesRepository.saveSale(items));
+  }
+
+  Future<T> _save<T>(Future<T> Function() save) async {
     if (_saving) throw const ErpInputException('Penyimpanan sedang berjalan.');
     _saving = true;
     _notify();
     try {
-      await save();
+      final result = await save();
       await refresh();
+      return result;
     } finally {
       _saving = false;
       _notify();

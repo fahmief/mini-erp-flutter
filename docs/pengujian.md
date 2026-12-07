@@ -67,7 +67,7 @@ Jalankan unit test, widget test, dan tes repository SQLite pada komputer pengemb
 | UJI-03 | FR-02 | Widget | Coba simpan jumlah masuk `0`, `-1`, dan teks. Form menampilkan pesan validasi dan penyimpanan tidak dipanggil. |
 | UJI-04 | FR-02, FR-04 | Integrasi | Buat produk baru dan catat 10 unit masuk. Ringkasan menyajikan jumlah masuk 10, terjual 0, dan sisa 10. |
 | UJI-05 | FR-03, FR-04, FR-05 | Integrasi | Dengan stok yang cukup, jual 3 unit seharga Rp12.000 dan 2 unit produk lain seharga Rp5.000. Total Rp46.000. Satu transaksi dengan dua detail tersimpan dan stok kedua produk berkurang sesuai jumlah jual. |
-| UJI-06 | FR-03 | Unit | Jalankan validasi stok dengan saldo 7. Jumlah jual 7 diterima. Jika SKU yang sama dimasukkan dua kali dengan jumlah 3 dan 5, gabungkan menjadi 8 dan tolak. |
+| UJI-06 | FR-03 | Integrasi repository | Jalankan validasi stok dengan saldo 7. Jumlah jual 7 diterima. Jika SKU yang sama dimasukkan dua kali dengan jumlah 3 dan 5, gabungkan menjadi 8 dan tolak. |
 | UJI-07 | FR-03, FR-04, FR-05 | Integrasi | Simpan keranjang dengan dua produk dan jumlah produk kedua melebihi stok. Aplikasi menyebut stok yang kurang. Stok kedua produk dan jumlah transaksi tetap sama. |
 | UJI-08 | FR-03, FR-04, FR-05 | Integrasi | Simulasikan kegagalan tulis detail setelah penyimpanan kepala penjualan dimulai. Transaksi dibatalkan seluruhnya dan stok serta riwayat tetap sama. |
 | UJI-09 | FR-01, FR-05 | Integrasi | Jual produk dengan harga Rp12.000 lalu ubah harga master menjadi Rp15.000. Riwayat transaksi lama menampilkan Rp12.000. Transaksi baru memakai Rp15.000. |
@@ -84,7 +84,15 @@ Skenario Android lulus pada emulator API 24 x86_64. Dari tampilan aplikasi, `kop
 
 APK debug reguler juga berhasil dipasang dan dibuka ke layar Produk pada emulator yang sama.
 
-Untuk mengulang, sesuaikan ID emulator dengan keluaran `flutter devices`.
+### Hasil tahap penjualan
+
+Pada 7 Desember 2026, `flutter analyze` selesai tanpa temuan dan 14 tes lokal lulus dengan Flutter 3.50.2. UJI-05 sampai UJI-08 memverifikasi total Rp46.000 untuk dua produk, penerimaan saat jumlah jual sama dengan stok, penolakan stok kurang, dan rollback ketika penyimpanan detail kedua gagal. Tes tambahan memverifikasi bahwa dua checkout bersamaan tidak dapat menjual stok yang sama dan bahwa migrasi SQLite versi 1 membawa produk serta penerimaan ke versi 2.
+
+Pada emulator uji Android API 24 x86_64, pencatatan penjualan 3 unit dari stok 10 unit menampilkan total Rp36.000. Aplikasi menolak penjualan 8 unit saat tersisa 7 unit. Setelah database dibuka ulang, stok masih 7 unit dan satu penjualan dengan harga satuan Rp12.000 terbaca.
+
+Untuk UJI-09, harga transaksi sebelum dan sesudah perubahan harga master sudah diperiksa di SQLite. Pemeriksaan layar Riwayat dan filter tanggal untuk UJI-09 sampai UJI-11 diteruskan saat FR-05 tersedia.
+
+Untuk mengulang skenario Android, jalankan pada emulator uji. Sesuaikan ID dengan hasil `flutter devices`.
 
 ```powershell
 flutter test integration_test/inventory_android_test.dart -d emulator-5560

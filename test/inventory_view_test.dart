@@ -2,12 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mini_erp_toko/main.dart';
 import 'package:mini_erp_toko/src/inventory.dart';
+import 'package:mini_erp_toko/src/sales.dart';
 
 void main() {
   testWidgets('UJI-02 mencari SKU, nama, dan menampilkan hasil kosong', (
     tester,
   ) async {
-    await tester.pumpWidget(MiniErpApp(repository: _InventoryStub()));
+    final repository = _InventoryStub();
+    await tester.pumpWidget(
+      MiniErpApp(repository: repository, salesRepository: repository),
+    );
     await tester.pumpAndSettle();
     final search = find.byKey(const ValueKey('product-search'));
 
@@ -28,7 +32,9 @@ void main() {
     tester,
   ) async {
     final repository = _InventoryStub();
-    await tester.pumpWidget(MiniErpApp(repository: repository));
+    await tester.pumpWidget(
+      MiniErpApp(repository: repository, salesRepository: repository),
+    );
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -54,7 +60,7 @@ void main() {
   });
 }
 
-class _InventoryStub implements InventoryRepository {
+class _InventoryStub implements InventoryRepository, SalesRepository {
   int stockWrites = 0;
 
   @override
@@ -91,4 +97,8 @@ class _InventoryStub implements InventoryRepository {
     required String name,
     required int sellingPrice,
   }) => throw UnimplementedError();
+
+  @override
+  Future<Sale> saveSale(List<SaleItemInput> items) =>
+      throw UnimplementedError();
 }

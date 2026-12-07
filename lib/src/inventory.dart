@@ -13,12 +13,17 @@ class Product {
 }
 
 class StockBalance {
-  const StockBalance({required this.product, required this.received});
+  const StockBalance({
+    required this.product,
+    required this.received,
+    this.sold = 0,
+  });
 
   final Product product;
   final int received;
+  final int sold;
 
-  int get available => received;
+  int get available => received - sold;
 }
 
 class ErpInputException implements Exception {

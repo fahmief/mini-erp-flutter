@@ -57,3 +57,5 @@ erDiagram
 Aktifkan pemeriksaan foreign key pada koneksi SQLite. Hitung stok dengan menjumlahkan barang masuk dan unit terjual per produk secara independen, lalu kurangi keduanya. Produk baru memakai nilai awal 0 untuk kedua jumlah itu. Simpan waktu sebagai milidetik sejak epoch. Filter riwayat memakai rentang awal hari terpilih hingga sebelum awal hari berikutnya dalam zona waktu perangkat.
 
 Saat checkout, repository membaca stok dan harga aktual lalu menyimpan penjualan beserta semua detail dalam satu transaksi SQLite. Penyimpanan berhasil hanya jika jumlah tiap produk tersedia dan semua baris selesai ditulis. Harga satuan yang disimpan menjadi rujukan untuk riwayat. [Transaksi sqflite](https://pub.dev/packages/sqflite#transaction)
+
+Saat aplikasi membuka database versi 1, migrasi ke versi 2 menambahkan tabel `sales` dan `sale_items`. Aplikasi memakai kembali produk dan penerimaan yang sudah tercatat untuk menghitung saldo stok.

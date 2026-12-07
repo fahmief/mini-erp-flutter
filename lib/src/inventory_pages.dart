@@ -102,7 +102,7 @@ class StockPage extends StatelessWidget {
                 isThreeLine: true,
                 title: Text(balance.product.name),
                 subtitle: Text(
-                  '${balance.product.sku}\nMasuk ${balance.received}',
+                  '${balance.product.sku}\nMasuk ${balance.received} · Terjual ${balance.sold}',
                 ),
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(

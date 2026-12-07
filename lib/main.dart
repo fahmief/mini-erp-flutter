@@ -7,16 +7,24 @@ import 'src/inventory.dart';
 import 'src/inventory_forms.dart';
 import 'src/inventory_pages.dart';
 import 'src/inventory_view_model.dart';
+import 'src/sales.dart';
+import 'src/sales_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(MiniErpApp(repository: SqliteInventoryRepository(openErpDatabase)));
+  final repository = SqliteInventoryRepository(openErpDatabase);
+  runApp(MiniErpApp(repository: repository, salesRepository: repository));
 }
 
 class MiniErpApp extends StatelessWidget {
-  const MiniErpApp({super.key, required this.repository});
+  const MiniErpApp({
+    super.key,
+    required this.repository,
+    required this.salesRepository,
+  });
 
   final InventoryRepository repository;
+  final SalesRepository salesRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -36,15 +44,22 @@ class MiniErpApp extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
-      home: _InventoryHome(repository: repository),
+      home: _InventoryHome(
+        repository: repository,
+        salesRepository: salesRepository,
+      ),
     );
   }
 }
 
 class _InventoryHome extends StatefulWidget {
-  const _InventoryHome({required this.repository});
+  const _InventoryHome({
+    required this.repository,
+    required this.salesRepository,
+  });
 
   final InventoryRepository repository;
+  final SalesRepository salesRepository;
 
   @override
   State<_InventoryHome> createState() => _InventoryHomeState();
@@ -52,12 +67,12 @@ class _InventoryHome extends StatefulWidget {
 
 class _InventoryHomeState extends State<_InventoryHome> {
   late final InventoryViewModel _model;
-  int _page = 0;
+  _ErpPage _page = _ErpPage.products;
 
   @override
   void initState() {
     super.initState();
-    _model = InventoryViewModel(widget.repository);
+    _model = InventoryViewModel(widget.repository, widget.salesRepository);
     unawaited(_model.refresh());
   }
 
@@ -101,9 +116,8 @@ class _InventoryHomeState extends State<_InventoryHome> {
     return ListenableBuilder(
       listenable: _model,
       builder: (context, _) {
-        final productsPage = _page == 0;
         return Scaffold(
-          appBar: AppBar(title: Text(productsPage ? 'Produk' : 'Stok')),
+          appBar: AppBar(title: Text(_page.title)),
           body: SafeArea(
             top: false,
             child: Column(
@@ -125,7 +139,7 @@ class _InventoryHomeState extends State<_InventoryHome> {
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 720),
                             child: IndexedStack(
-                              index: _page,
+                              index: _page.index,
                               children: [
                                 ProductsPage(
                                   stock: _model.stock,
@@ -137,6 +151,11 @@ class _InventoryHomeState extends State<_InventoryHome> {
                                   stock: _model.stock,
                                   onRefresh: _model.refresh,
                                 ),
+                                SalesPage(
+                                  stock: _model.stock,
+                                  saving: _model.saving,
+                                  onSave: _model.saveSale,
+                                ),
                               ],
                             ),
                           ),
@@ -147,22 +166,28 @@ class _InventoryHomeState extends State<_InventoryHome> {
           ),
           floatingActionButton: _model.saving
               ? null
-              : productsPage
-              ? FloatingActionButton.extended(
-                  onPressed: _openEditor,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Tambah produk'),
-                )
-              : _model.stock.isEmpty
-              ? null
-              : FloatingActionButton.extended(
-                  onPressed: _openReceipt,
-                  icon: const Icon(Icons.move_to_inbox_outlined),
-                  label: const Text('Barang masuk'),
-                ),
+              : switch (_page) {
+                  _ErpPage.products => FloatingActionButton.extended(
+                    onPressed: _openEditor,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Tambah produk'),
+                  ),
+                  _ErpPage.stock when _model.stock.isNotEmpty =>
+                    FloatingActionButton.extended(
+                      onPressed: _openReceipt,
+                      icon: const Icon(Icons.move_to_inbox_outlined),
+                      label: const Text('Barang masuk'),
+                    ),
+                  _ => null,
+                },
           bottomNavigationBar: NavigationBar(
-            selectedIndex: _page,
-            onDestinationSelected: (page) => setState(() => _page = page),
+            selectedIndex: _page.index,
+            onDestinationSelected: (index) {
+              final destination = _ErpPage.values[index];
+              if (destination == _page) return;
+              ScaffoldMessenger.of(context).removeCurrentSnackBar();
+              setState(() => _page = destination);
+            },
             destinations: const [
               NavigationDestination(
                 icon: Icon(Icons.inventory_2_outlined),
@@ -174,10 +199,24 @@ class _InventoryHomeState extends State<_InventoryHome> {
                 selectedIcon: Icon(Icons.warehouse),
                 label: 'Stok',
               ),
+              NavigationDestination(
+                icon: Icon(Icons.point_of_sale_outlined),
+                selectedIcon: Icon(Icons.point_of_sale),
+                label: 'Penjualan',
+              ),
             ],
           ),
         );
       },
     );
   }
+}
+
+enum _ErpPage {
+  products('Produk'),
+  stock('Stok'),
+  sales('Penjualan');
+
+  const _ErpPage(this.title);
+  final String title;
 }
