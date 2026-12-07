@@ -1,0 +1,17 @@
+Commit d5fa169019fd651717bf90778322f85ccde746e0
+Mini_ERP_Test_API_24 / Android 7.0 / API 24 / x86_64
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/inventory_android_test.dart
+00:00 +0: loading integration_test/inventory_android_test.dart
+Running Gradle task 'assembleDebug'...                             39.2s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           3.5s
+00:00 +0: Penjualan dan riwayat tetap tersedia setelah SQLite dibuka ulang
+00:17 +1: (tearDownAll)
+00:17 +1: All tests passed!
+flutter build apk --debug --no-pub
+Running Gradle task 'assembleDebug'...                             43.5s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+
+Algorithm : SHA256
+Hash      : F3DCB1A2FB65A40B58785FAED3B58414A2E31E2C7CA1DB906F9765212780D8E7
+Path      : mini-erp-demo-d5fa169.apk

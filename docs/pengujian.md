@@ -2,9 +2,24 @@
 
 Pertemuan 14 meminta Function Point dan analisis dengan Understand 2.6 pada slide 23. Function Point memperkirakan ukuran fungsional dari kebutuhan. Understand digunakan untuk menganalisis kode. Uji Flutter memeriksa perilaku aplikasi dan menghasilkan bukti demo.
 
-## Draf Function Point
+## Function Point MVP
 
-Batas aplikasi adalah mini ERP Android dengan data di SQLite lokal. Mengikuti blanko pada slide 11, hitung fungsi yang dikenali pengguna dan kelompok data logis. Kepala dan detail penjualan merupakan satu kelompok logis. Query online pada blanko dipakai untuk pencarian atau penayangan interaktif di aplikasi.
+Penghitungan memakai fitur FR-01 sampai FR-05 yang tersedia pada commit MVP [`d5fa169`](https://github.com/fahmief/mini-erp-flutter/commit/d5fa169019fd651717bf90778322f85ccde746e0). Batas aplikasi mencakup satu operator Android dan database SQLite lokal. Bobot mengikuti blanko pertemuan 14 slide 11. Istilah *query online* pada blanko mencakup pencarian atau penayangan interaktif di perangkat.
+
+| Kebutuhan | Fungsi yang dihitung | Komponen | Kompleksitas | CFP |
+| --- | --- | --- | --- | ---: |
+| FR-01 | Tambah produk | Input | Sederhana. Menyimpan SKU, nama, dan harga pada master produk. | 3 |
+| FR-01 | Ubah produk | Input | Sederhana. Memperbarui nama dan harga pada satu produk. | 3 |
+| FR-02 | Catat barang masuk | Input | Sederhana. Memilih satu produk dan mencatat satu kuantitas. | 3 |
+| FR-03 | Simpan penjualan | Input | Menengah. Memvalidasi stok beberapa produk, menghitung total, dan menyimpan kepala serta detail secara atomik. | 4 |
+| FR-04 | Tampilkan ringkasan stok | Output | Menengah. Menjumlahkan barang masuk dan terjual lalu menghitung saldo per produk. | 5 |
+| FR-01 | Cari produk berdasarkan SKU atau nama | Query online | Sederhana. Menyaring satu daftar dengan satu kata kunci. | 3 |
+| FR-05 | Tampilkan riwayat dan detail menurut tanggal | Query online | Menengah. Mengambil kepala transaksi, detail, dan informasi produk. | 4 |
+| FR-01 | Data produk | File logis | Sederhana. Satu kelompok data master produk. | 7 |
+| FR-02 | Data barang masuk | File logis | Sederhana. Satu kelompok catatan penerimaan. | 7 |
+| FR-03, FR-05 | Data penjualan | File logis | Sederhana. Kepala dan detail penjualan membentuk satu kelompok data transaksi. | 7 |
+
+Total di keranjang dan pesan hasil simpan dihitung bersama fungsi penjualan. Penayangan dan rincian riwayat dihitung sebagai satu query karena rincian dibuka dari hasil filter tanggal yang sama. Aplikasi mengelola seluruh data dalam batasnya sehingga jumlah interface eksternal adalah 0.
 
 | Komponen | Sederhana (jumlah × bobot) | Menengah (jumlah × bobot) | Kompleks (jumlah × bobot) | CFP |
 | --- | ---: | ---: | ---: | ---: |
@@ -15,15 +30,9 @@ Batas aplikasi adalah mini ERP Android dengan data di SQLite lokal. Mengikuti bl
 | Interface eksternal | 0 × 5 | 0 × 7 | 0 × 10 | 0 |
 | **Total CFP** | | | | **46** |
 
-- **Input.** Tambah produk dan ubah produk (FR-01) serta catat barang masuk (FR-02) sederhana. Simpan penjualan (FR-03) menengah karena memeriksa stok beberapa produk dan menyimpan transaksi dengan detail.
-- **Output.** Ringkasan stok (FR-04) menengah karena menghitung sisa dengan menggabungkan jumlah masuk dan terjual untuk setiap produk.
-- **Query.** Cari produk (FR-01) sederhana. Tampilkan riwayat dan rinciannya menurut tanggal (FR-05) menengah karena mengambil penjualan, detail, dan informasi produk.
-- **File logis.** Produk, barang masuk, dan penjualan masing-masing sederhana untuk jumlah atribut dan kelompok data pada rancangan ini.
-- **Interface eksternal.** Scope ini memakai data yang dikelola di dalam aplikasi.
+### Penilaian RCAF
 
-### Draf penilaian RCAF
-
-Nilai 0–5 berikut merupakan estimasi desain awal terhadap faktor pada slide 12. Cocokkan alasan dan penetapan tingkat kompleksitas dengan pedoman dosen saat scope dikunci.
+Skor 0–5 mengikuti faktor pada slide 12. Nilainya merupakan penilaian terhadap kebutuhan dan implementasi MVP.
 
 | No. | Faktor | Nilai | Alasan |
 | ---: | --- | ---: | --- |
@@ -43,13 +52,13 @@ Nilai 0–5 berikut merupakan estimasi desain awal terhadap faktor pada slide 12
 | 14 | Kemudahan penggunaan | 2 | Form punya validasi, umpan balik penyimpanan, dan pesan yang menyebut produk saat stok kurang. |
 | | **Total RCAF** | **14** | |
 
-**Estimasi awal** mengikuti rumus pada slide 10. `FP = CFP × (0,65 + 0,01 × RCAF) = 46 × 0,79 = 36,34 FP`. Perbarui inventaris fungsi dan skor setelah scope akhir diketahui. Saat presentasi, jelaskan alasan perhitungan serta fitur yang paling berpengaruh terhadap estimasi.
+**Ukuran fungsional MVP adalah 36,34 FP.** Sesuai rumus di slide 10, `FP = CFP × (0,65 + 0,01 × RCAF) = 46 × (0,65 + 0,01 × 14) = 46 × 0,79 = 36,34 FP`. Nilai ini mengukur ukuran fungsi dalam scope MVP. Hasil uji perilaku dan metrik kode dicatat pada [laporan evaluasi](evaluasi.md).
 
 ## Pemeriksaan Understand 2.6
 
-SciTools tidak mencantumkan Dart dalam daftar bahasa yang didokumentasikan saat ini. Kompatibilitas build 2.6 yang tersedia untuk kelas perlu diperiksa langsung bersama akses installer dan lisensinya. [Daftar bahasa SciTools Understand](https://documentation.scitools.com/help/getting-started/supported-languages.html)
+Per 7 Desember 2026, percobaan masih menunggu akses ke installer dan lisensi Understand 2.6. SciTools mencatat rilis 2.6 pada September 2010. Daftar bahasa di dokumentasi SciTools yang diperiksa tidak mencantumkan Dart. Dukungan pada versi yang diminta perlu dibuktikan dengan menjalankan versi itu. [Catatan rilis Understand 2.6](https://documentation.scitools.com/help/release-notes/releases/understand-2-6.html) · [Daftar bahasa SciTools](https://documentation.scitools.com/help/getting-started/supported-languages.html)
 
-Percobaan menunggu build Understand 2.6 yang dipakai kelas. Gunakan [InventoryViewModel](../lib/src/inventory_view_model.dart) sebagai contoh berkas Dart dengan kelas, metode, dan percabangan. Catat temuan di [issue evaluasi Understand](https://github.com/fahmief/mini-erp-flutter/issues/2).
+Jika build tersedia, gunakan [InventoryViewModel](../lib/src/inventory_view_model.dart) sebagai contoh berkas Dart dengan kelas, metode, dan percabangan. Catat temuannya di [issue evaluasi Understand](https://github.com/fahmief/mini-erp-flutter/issues/2).
 
 1. Coba buat proyek analisis untuk satu berkas `.dart` yang berisi kelas, metode, dan satu percabangan. Gunakan berkas latihan atau contoh kecil.
 2. Periksa apakah Understand mengenali Dart, mengindeks kelas dan metode, serta memberikan metrik untuk kode Dart itu sendiri. Catat build, berkas yang dicoba, hasil, dan tangkapan layar.
@@ -100,11 +109,7 @@ Tes integrasi Android API 24 x86_64 lulus. Setelah harga master diubah menjadi R
 
 Untuk UJI-10, alur diperiksa dengan membuka ulang database pada tes integrasi dan dengan menghentikan lalu membuka kembali proses APK reguler di emulator uji. Stok masih 7 unit dan layar Riwayat memuat satu transaksi dengan harga Rp12.000 per unit.
 
-Untuk mengulang skenario Android, jalankan pada emulator uji. Sesuaikan ID dengan hasil `flutter devices`.
-
-```powershell
-flutter test integration_test/inventory_android_test.dart -d emulator-5560
-```
+Lihat [hasil evaluasi akhir MVP](evaluasi.md) untuk hasil uji ulang atas versi yang sama dengan APK demo, bukti, dan perintah pengujian.
 
 ## Materi kuliah
 

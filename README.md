@@ -36,6 +36,8 @@ Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal.
 
 ## Alur demo MVP
 
+Gunakan emulator uji dengan data fiktif. Untuk mengulang demo pada database yang sudah berisi data, pakai SKU baru dan periksa transaksi untuk produk demo tersebut.
+
 1. Tambahkan Kopi Bubuk dengan SKU `KOPI-01` dan harga Rp12.000.
 2. Catat 10 unit barang masuk. Ringkasan menampilkan stok 10 unit.
 3. Jual 3 unit dengan total Rp36.000. Stok menjadi 7 unit dan transaksi tercatat di riwayat.
@@ -48,7 +50,8 @@ Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal.
 | --- | --- |
 | [PRD](docs/prd.md) | Pengguna, scope, aturan bisnis, dan kriteria penerimaan |
 | [Desain](docs/desain.md) | Alur layar, arsitektur Flutter, tech stack, dan ERD |
-| [Rencana pengujian](docs/pengujian.md) | Draf Function Point, pemeriksaan Understand 2.6, dan skenario uji Flutter |
+| [Rencana pengujian](docs/pengujian.md) | Function Point MVP, pemeriksaan Understand 2.6, dan skenario uji Flutter |
+| [Evaluasi dan demo](docs/evaluasi.md) | Hasil uji akhir, bukti Android, dan versi APK demo |
 | [Roadmap dan alur GitHub](docs/roadmap.md) | Milestone, backlog issue, dan cara mencatat progres |
 | [Panduan agen](AGENTS.md) | Rujukan kerja untuk coding agent di repo |
 
