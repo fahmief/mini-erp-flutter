@@ -56,7 +56,7 @@ SciTools tidak mencantumkan Dart dalam daftar bahasa yang didokumentasikan saat 
 
 ## Skenario uji Flutter
 
-Status awal semua skenario adalah **belum dijalankan**. Jalankan unit test dan widget test dengan `flutter test`. Uji integrasi yang membuka SQLite dijalankan di Android dengan `integration_test`. Gunakan database uji berisi data fiktif. [Jenis pengujian Flutter](https://docs.flutter.dev/testing/overview) · [Integration test](https://docs.flutter.dev/testing/integration-tests)
+Jalankan unit test, widget test, dan tes repository SQLite pada komputer pengembang dengan `flutter test`. Uji integrasi yang memakai plugin SQLite Android dijalankan dengan `integration_test`. Gunakan database uji berisi data fiktif. [Jenis pengujian Flutter](https://docs.flutter.dev/testing/overview) · [Integration test](https://docs.flutter.dev/testing/integration-tests)
 
 | ID | Fitur | Jenis | Skenario dan hasil yang diharapkan |
 | --- | --- | --- | --- |
@@ -73,6 +73,16 @@ Status awal semua skenario adalah **belum dijalankan**. Jalankan unit test dan w
 | UJI-11 | FR-05 | Integrasi | Siapkan dua transaksi pada dua hari yang berurutan menurut zona waktu perangkat. Saat operator memilih salah satu tanggal, riwayat menampilkan transaksi pada tanggal tersebut. |
 
 Untuk setiap eksekusi, catat ID skenario, tanggal, commit, perangkat atau emulator, data awal, hasil aktual, status lulus atau gagal, serta tautan log atau tangkapan layar. Untuk perbaikan, hubungkan issue atau PR dengan skenario yang gagal dan simpan hasil uji ulang.
+
+### Hasil tahap persediaan
+
+Pada 7 Desember 2026, `flutter analyze` selesai tanpa temuan dan keenam tes lokal lulus di Windows dengan Flutter 3.50.2. UJI-01 sampai UJI-04 mencakup penolakan SKU duplikat, pencarian dan hasil kosong, validasi input penerimaan, dan kenaikan stok. Tes tambahan lulus untuk perubahan nama dan harga serta penolakan jumlah masuk nol di repository.
+
+Skenario Android tahap persediaan membuat produk dan menerima 10 unit lewat tampilan, lalu membuka ulang database uji untuk memeriksa hasil simpan. Jalankan pada perangkat Android yang terdeteksi melalui `flutter devices`.
+
+```powershell
+flutter test integration_test/inventory_android_test.dart -d emulator-5554
+```
 
 ## Materi kuliah
 
