@@ -49,3 +49,18 @@ Analisis Understand 2.6 masih menunggu akses alat atau keputusan dosen tentang p
 1. Jalankan `flutter analyze` dan `flutter test` setelah perubahan aplikasi. Ulangi skenario Android yang terdampak di emulator uji.
 2. Catat ID skenario, lingkungan, data awal, hasil aktual, status, dan commit. Lampirkan log atau bukti layar dengan data fiktif.
 3. Buat APK final dari commit yang sama dengan evaluasi. Uji alur demo, penolakan input, dan persistensi setelah aplikasi dibuka kembali.
+
+## Hasil V2-02 Master Data
+
+Pada 7 Desember 2026, kode Master Data diuji dengan Flutter 3.50.2 dan Dart 3.14.2. `flutter analyze --no-pub` selesai tanpa temuan. Sebanyak 20 tes lokal dan dua tes integrasi pada Android 7.0 API 24 x86_64 lulus. [Commit aplikasi](https://github.com/fahmief/mini-erp-flutter/commit/ef2360c6eddfaf5cfe3f00c6d91b0f2418ce12d1)
+
+| Skenario | Hasil tahap ini |
+| --- | --- |
+| UJI-12 | Kategori, pemasok, dan gudang dapat ditambah. Pemasok dapat ditemukan lewat kode. Kode pemasok dan gudang serta nama kategori yang duplikat ditolak setelah normalisasi. Produk dapat memakai kategori, satuan, dan stok minimum. Form barang masuk dan penjualan memilih produk aktif, dan transaksi sebelumnya tetap tampil setelah produk dinonaktifkan. |
+| Migrasi Master Data pada UJI-22 | Upgrade SQLite dari skema 1 ke 3 mempertahankan ID, SKU, dan penerimaan. Produk lama memperoleh kategori Umum, satuan Pcs, dan stok minimum 0. Penjualan tetap dapat dicatat setelah upgrade. |
+| Migrasi Master Data pada UJI-23 | Upgrade dari skema 2 ke 3 di Android mempertahankan stok 7, ID penjualan, waktu transaksi, dan harga satuan Rp12.000. Kategori, pemasok, gudang, dan perubahan produk terbaca setelah database dibuka ulang. |
+| Regresi aplikasi versi awal | Tes Android pada database baru tetap dapat mencatat penerimaan 10 unit dan penjualan 3. Penjualan 8 unit ditolak saat stok 7, dan harga transaksi lama tetap Rp12.000 setelah harga master berubah. |
+
+APK debug reguler berhasil dipasang dan dibuka. Pemasok fiktif dengan masukan kode `sup-uji-v2` tampil sebagai `SUP-UJI-V2` dan masih tersedia setelah aplikasi dihentikan dan dibuka kembali. [Log verifikasi](bukti/master-data.txt) · [Layar setelah buka ulang](bukti/master-data-android.png)
+
+Pemeriksaan ledger dan saldo per gudang pada UJI-22 dan UJI-23 dilanjutkan saat penerimaan PO diterapkan pada V2-05.
