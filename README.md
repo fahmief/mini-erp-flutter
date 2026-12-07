@@ -16,6 +16,8 @@ flutter run -d emulator-5560
 
 Di aplikasi, tambah produk dari tab **Produk**, lalu buka tab **Stok** untuk mencatat barang masuk. Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal. Langkah uji pada emulator ada di [rencana pengujian](docs/pengujian.md).
 
+`flutter build apk --debug` menghasilkan `build/app/outputs/flutter-apk/app-debug.apk`.
+
 ## Alur demo MVP
 
 1. Tambahkan Kopi Bubuk dengan SKU `KOPI-01` dan harga Rp12.000.

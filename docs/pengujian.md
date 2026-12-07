@@ -82,6 +82,8 @@ Pada 7 Desember 2026, `flutter analyze` selesai tanpa temuan dan keenam tes loka
 
 Skenario Android lulus pada emulator API 24 x86_64. Dari tampilan aplikasi, `kopi-01` tersimpan sebagai `KOPI-01` dengan harga Rp12.000. Penerimaan 10 unit mengubah tampilan stok dari 0 ke 10. Setelah database SQLite dibuka ulang, SKU dan stok 10 unit tetap terbaca.
 
+APK debug reguler juga berhasil dipasang dan dibuka ke layar Produk pada emulator yang sama.
+
 Untuk mengulang, sesuaikan ID emulator dengan keluaran `flutter devices`.
 
 ```powershell
