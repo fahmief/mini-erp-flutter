@@ -33,3 +33,5 @@ MVP dirancang untuk satu operator di satu perangkat Android. Aplikasi menyimpan 
 ## Kandidat pengembangan setelah MVP
 
 Login dan otorisasi, sinkronisasi antarperangkat, pengelolaan pemasok dan purchase order, retur, akuntansi, serta ekspor laporan.
+
+Target pengadaan dan persediaan per gudang dibahas dalam [PRD Lite-ERP Flutter versi 2](v2/prd.md). Gunakan desain dan rencana uji versi 2 saat mengerjakan kebutuhan pada roadmap pengembangan tersebut.

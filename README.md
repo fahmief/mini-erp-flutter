@@ -52,6 +52,7 @@ Gunakan emulator uji dengan data fiktif. Untuk mengulang demo pada database yang
 | [Desain](docs/desain.md) | Alur layar, arsitektur Flutter, tech stack, dan ERD |
 | [Rencana pengujian](docs/pengujian.md) | Function Point MVP, pemeriksaan Understand 2.6, dan skenario uji Flutter |
 | [Evaluasi dan demo](docs/evaluasi.md) | Hasil uji akhir, bukti Android, dan versi APK demo |
+| [Rancangan Lite-ERP versi 2](docs/v2/prd.md) | Scope pengadaan dari pemasok sampai penerimaan, peran, stok per gudang, dan kelanjutan penjualan |
 | [Roadmap dan alur GitHub](docs/roadmap.md) | Milestone, backlog issue, dan cara mencatat progres |
 | [Panduan agen](AGENTS.md) | Rujukan kerja untuk coding agent di repo |
 
