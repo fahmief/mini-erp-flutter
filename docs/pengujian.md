@@ -1,0 +1,80 @@
+# Rencana Pengujian dan Pengukuran Mini ERP
+
+Pertemuan 14 meminta Function Point dan analisis dengan Understand 2.6 pada slide 23. Function Point memperkirakan ukuran fungsional dari kebutuhan. Understand digunakan untuk menganalisis kode. Uji Flutter memeriksa perilaku aplikasi dan menghasilkan bukti demo.
+
+## Draf Function Point
+
+Batas aplikasi adalah mini ERP Android dengan data di SQLite lokal. Mengikuti blanko pada slide 11, hitung fungsi yang dikenali pengguna dan kelompok data logis. Kepala dan detail penjualan merupakan satu kelompok logis. Query online pada blanko dipakai untuk pencarian atau penayangan interaktif di aplikasi.
+
+| Komponen | Sederhana (jumlah × bobot) | Menengah (jumlah × bobot) | Kompleks (jumlah × bobot) | CFP |
+| --- | ---: | ---: | ---: | ---: |
+| Input | 3 × 3 | 1 × 4 | 0 × 6 | 13 |
+| Output | 0 × 4 | 1 × 5 | 0 × 7 | 5 |
+| Query online | 1 × 3 | 1 × 4 | 0 × 6 | 7 |
+| File logis | 3 × 7 | 0 × 10 | 0 × 15 | 21 |
+| Interface eksternal | 0 × 5 | 0 × 7 | 0 × 10 | 0 |
+| **Total CFP** | | | | **46** |
+
+- **Input.** Tambah produk dan ubah produk (FR-01) serta catat barang masuk (FR-02) sederhana. Simpan penjualan (FR-03) menengah karena memeriksa stok beberapa produk dan menyimpan transaksi dengan detail.
+- **Output.** Ringkasan stok (FR-04) menengah karena menghitung sisa dengan menggabungkan jumlah masuk dan terjual untuk setiap produk.
+- **Query.** Cari produk (FR-01) sederhana. Tampilkan riwayat dan rinciannya menurut tanggal (FR-05) menengah karena mengambil penjualan, detail, dan informasi produk.
+- **File logis.** Produk, barang masuk, dan penjualan masing-masing sederhana untuk jumlah atribut dan kelompok data pada rancangan ini.
+- **Interface eksternal.** Scope ini memakai data yang dikelola di dalam aplikasi.
+
+### Draf penilaian RCAF
+
+Nilai 0–5 berikut merupakan estimasi desain awal terhadap faktor pada slide 12. Cocokkan alasan dan penetapan tingkat kompleksitas dengan pedoman dosen saat scope dikunci.
+
+| No. | Faktor | Nilai | Alasan |
+| ---: | --- | ---: | --- |
+| 1 | Backup dan recovery | 0 | Fitur backup dan pemulihan data berada di luar scope. |
+| 2 | Komunikasi data | 0 | Operasi berjalan secara lokal. |
+| 3 | Pemrosesan terdistribusi | 0 | Semua proses berjalan di satu perangkat. |
+| 4 | Kebutuhan kinerja | 1 | Daftar dan kalkulasi stok dibuat untuk volume transaksi toko kecil. |
+| 5 | Lingkungan operasional | 1 | Satu platform Android dan penyimpanan lokal. |
+| 6 | Pengetahuan pengembang | 2 | Implementasi membutuhkan Dart, state Flutter, dan transaksi SQLite. |
+| 7 | Pemutakhiran file master | 1 | Operator memperbarui nama dan harga satu produk per aksi. |
+| 8 | Instalasi | 1 | Demo memakai satu aplikasi Android dengan database yang dibuat saat pertama berjalan. |
+| 9 | Kompleksitas input, output, query, dan file | 2 | Ada form penjualan multi-item, riwayat, dan ringkasan stok dari data terkait. |
+| 10 | Pemrosesan data | 2 | Checkout memvalidasi stok dan menyimpan beberapa baris secara atomik. |
+| 11 | Keterbatasan penggunaan kembali kode | 1 | Kontrak repository dapat dipakai oleh beberapa layar. Aturan checkout mengikuti kasus toko ini. |
+| 12 | Variasi organisasi pelanggan | 0 | Alur operasi dibuat untuk satu toko. |
+| 13 | Perubahan dan fleksibilitas | 1 | Nama dan harga produk bisa berubah melalui aplikasi. |
+| 14 | Kemudahan penggunaan | 2 | Form punya validasi, umpan balik penyimpanan, dan pesan yang menyebut produk saat stok kurang. |
+| | **Total RCAF** | **14** | |
+
+**Estimasi awal** mengikuti rumus pada slide 10. `FP = CFP × (0,65 + 0,01 × RCAF) = 46 × 0,79 = 36,34 FP`. Perbarui inventaris fungsi dan skor setelah scope akhir diketahui. Saat presentasi, jelaskan alasan perhitungan serta fitur yang paling berpengaruh terhadap estimasi.
+
+## Pemeriksaan Understand 2.6
+
+SciTools tidak mencantumkan Dart dalam daftar bahasa yang didokumentasikan saat ini. Kompatibilitas build 2.6 yang tersedia untuk kelas perlu diperiksa langsung bersama akses installer dan lisensinya. [Daftar bahasa SciTools Understand](https://documentation.scitools.com/help/getting-started/supported-languages.html)
+
+1. Coba buat proyek analisis untuk satu berkas `.dart` yang berisi kelas, metode, dan satu percabangan. Gunakan berkas latihan atau contoh kecil.
+2. Periksa apakah Understand mengenali Dart, mengindeks kelas dan metode, serta memberikan metrik untuk kode Dart itu sendiri. Catat build, berkas yang dicoba, hasil, dan tangkapan layar.
+3. Jika Dart gagal dikenali atau metrik Dart tidak tersedia, bawa bukti tersebut ke dosen untuk menyepakati alat dan metrik pengganti. Catat keputusan di issue evaluasi. `flutter analyze` tetap dipakai sebagai pemeriksaan statis tambahan.
+4. Setelah MVP selesai, jalankan alat yang disepakati pada kode aplikasi di `lib/` dan catat commit, versi alat, serta berkas yang dianalisis. Lampirkan output aktual, misalnya LOC atau kompleksitas siklomatik jika tersedia, dan jelaskan temuan pada bagian kode yang relevan.
+
+## Skenario uji Flutter
+
+Status awal semua skenario adalah **belum dijalankan**. Jalankan unit test dan widget test dengan `flutter test`. Uji integrasi yang membuka SQLite dijalankan di Android dengan `integration_test`. Gunakan database uji berisi data fiktif. [Jenis pengujian Flutter](https://docs.flutter.dev/testing/overview) · [Integration test](https://docs.flutter.dev/testing/integration-tests)
+
+| ID | Fitur | Jenis | Skenario dan hasil yang diharapkan |
+| --- | --- | --- | --- |
+| UJI-01 | FR-01 | Integrasi | Simpan `KOPI-01`, lalu coba tambah produk dengan ` kopi-01 `. Aplikasi menolak duplikat dan satu produk tersimpan. |
+| UJI-02 | FR-01 | Widget | Cari fragmen nama atau SKU yang tersedia dan pastikan hasilnya cocok. Kata kunci yang tidak cocok menampilkan pesan hasil kosong. |
+| UJI-03 | FR-02 | Widget | Coba simpan jumlah masuk `0`, `-1`, dan teks. Form menampilkan pesan validasi dan penyimpanan tidak dipanggil. |
+| UJI-04 | FR-02, FR-04 | Integrasi | Buat produk baru dan catat 10 unit masuk. Ringkasan menyajikan jumlah masuk 10, terjual 0, dan sisa 10. |
+| UJI-05 | FR-03, FR-04, FR-05 | Integrasi | Dengan stok yang cukup, jual 3 unit seharga Rp12.000 dan 2 unit produk lain seharga Rp5.000. Total Rp46.000. Satu transaksi dengan dua detail tersimpan dan stok kedua produk berkurang sesuai jumlah jual. |
+| UJI-06 | FR-03 | Unit | Jalankan validasi stok dengan saldo 7. Jumlah jual 7 diterima. Jika SKU yang sama dimasukkan dua kali dengan jumlah 3 dan 5, gabungkan menjadi 8 dan tolak. |
+| UJI-07 | FR-03, FR-04, FR-05 | Integrasi | Simpan keranjang dengan dua produk dan jumlah produk kedua melebihi stok. Aplikasi menyebut stok yang kurang. Stok kedua produk dan jumlah transaksi tetap sama. |
+| UJI-08 | FR-03, FR-04, FR-05 | Integrasi | Simulasikan kegagalan tulis detail setelah penyimpanan kepala penjualan dimulai. Transaksi dibatalkan seluruhnya dan stok serta riwayat tetap sama. |
+| UJI-09 | FR-01, FR-05 | Integrasi | Jual produk dengan harga Rp12.000 lalu ubah harga master menjadi Rp15.000. Riwayat transaksi lama menampilkan Rp12.000. Transaksi baru memakai Rp15.000. |
+| UJI-10 | FR-02, FR-03, FR-04, FR-05 | Manual Android | Jalankan [alur demo](../README.md#alur-demo-mvp), hentikan, lalu buka ulang aplikasi tanpa menghapus data. Ringkasan masih menunjukkan 7 unit dan riwayat memuat satu transaksi. |
+| UJI-11 | FR-05 | Integrasi | Siapkan dua transaksi pada dua hari yang berurutan menurut zona waktu perangkat. Saat operator memilih salah satu tanggal, riwayat menampilkan transaksi pada tanggal tersebut. |
+
+Untuk setiap eksekusi, catat ID skenario, tanggal, commit, perangkat atau emulator, data awal, hasil aktual, status lulus atau gagal, serta tautan log atau tangkapan layar. Untuk perbaikan, hubungkan issue atau PR dengan skenario yang gagal dan simpan hasil uji ulang.
+
+## Materi kuliah
+
+- *13_Flutter#2.pptx*, slide 4, 18, dan 34–36 untuk ViewModel, repository, dan pengujian.
+- *14_PengujianPL.pptx*, slide 10–12 dan 15–18 untuk metode Function Point, serta slide 23 untuk tugas evaluasi.
