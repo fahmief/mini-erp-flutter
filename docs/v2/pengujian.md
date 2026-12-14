@@ -92,3 +92,5 @@ Pada 14 Desember 2026, `flutter analyze --no-pub` selesai tanpa temuan dan 28 te
 Uji perubahan snapshot pada UJI-15 mencakup data dokumen. Pencetakan PDF dijadwalkan pada V2-06.
 
 Tiga skenario integrasi lulus pada emulator Android API 24 x86_64. Skenario mencakup alur PO, regresi login, dan regresi penjualan serta riwayat. Alur PO juga lulus saat diulang pada kode akhir. APK debug berhasil dipasang dan dibuka pada emulator uji. [Log pengujian](bukti/purchase-order.txt)
+
+Perhitungan Function Point untuk versi V2-04, hasil cakupan uji lokal, dan status Understand 2.6 tersedia di [laporan demo pertemuan 14](demo-pertemuan-14.md).
