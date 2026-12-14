@@ -15,7 +15,7 @@ class ProductsPage extends StatefulWidget {
   });
 
   final List<StockBalance> stock;
-  final ValueChanged<Product> onEdit;
+  final ValueChanged<Product>? onEdit;
   final RefreshCallback onRefresh;
 
   @override
@@ -27,6 +27,7 @@ class _ProductsPageState extends State<ProductsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final onEdit = widget.onEdit;
     final products = widget.stock
         .map((balance) => balance.product)
         .where(
@@ -73,12 +74,14 @@ class _ProductsPageState extends State<ProductsPage> {
                     ),
                   ],
                 ),
-                trailing: IconButton(
-                  tooltip: 'Ubah ${product.name}',
-                  onPressed: () => widget.onEdit(product),
-                  icon: const Icon(Icons.edit_outlined),
-                ),
-                onTap: () => widget.onEdit(product),
+                trailing: onEdit == null
+                    ? null
+                    : IconButton(
+                        tooltip: 'Ubah ${product.name}',
+                        onPressed: () => onEdit(product),
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                onTap: onEdit == null ? null : () => onEdit(product),
               ),
             ),
         ],

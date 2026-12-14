@@ -8,6 +8,7 @@ import 'package:mini_erp_toko/src/master_data_database.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
+import '../test/support/account_fixture.dart';
 import '../test/support/legacy_erp_database.dart';
 
 void main() {
@@ -51,15 +52,23 @@ void main() {
     addTearDown(() async {
       if (database.isOpen) await database.close();
     });
-    final repository = SqliteInventoryRepository(() async => database);
-    final master = SqliteMasterDataRepository(() async => database);
-    expect(await database.getVersion(), 3);
+    final accounts = await authenticateTestAdmin(database);
+    final repository = SqliteInventoryRepository(
+      () async => database,
+      accounts.requirePermission,
+    );
+    final master = SqliteMasterDataRepository(
+      () async => database,
+      accounts.requirePermission,
+    );
+    expect(await database.getVersion(), 4);
     expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
     await tester.pumpWidget(
       MiniErpApp(
         repository: repository,
         salesRepository: repository,
         masterDataRepository: master,
+        accountRepository: accounts,
       ),
     );
     await tester.pumpAndSettle();
@@ -165,8 +174,15 @@ void main() {
     await database.close();
     final reopened = await openErpDatabase(databasePath: file);
     try {
-      final inventory = SqliteInventoryRepository(() async => reopened);
-      final master = SqliteMasterDataRepository(() async => reopened);
+      final accounts = await authenticateTestAdmin(reopened);
+      final inventory = SqliteInventoryRepository(
+        () async => reopened,
+        accounts.requirePermission,
+      );
+      final master = SqliteMasterDataRepository(
+        () async => reopened,
+        accounts.requirePermission,
+      );
       final stock = (await inventory.listStock()).single;
       expect(stock.product.id, 17);
       expect(stock.product.categoryName, 'Minuman');

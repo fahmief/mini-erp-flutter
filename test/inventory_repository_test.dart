@@ -6,6 +6,8 @@ import 'package:mini_erp_toko/src/master_data_database.dart';
 import 'package:mini_erp_toko/src/sales.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'support/account_fixture.dart';
+
 void main() {
   late Database database;
   late SqliteInventoryRepository repository;
@@ -18,8 +20,14 @@ void main() {
 
   setUp(() async {
     database = await openErpDatabase(databasePath: inMemoryDatabasePath);
-    repository = SqliteInventoryRepository(() async => database);
-    master = SqliteMasterDataRepository(() async => database);
+    repository = SqliteInventoryRepository(
+      () async => database,
+      permitTestAccount,
+    );
+    master = SqliteMasterDataRepository(
+      () async => database,
+      permitTestAccount,
+    );
   });
 
   tearDown(() => database.close());

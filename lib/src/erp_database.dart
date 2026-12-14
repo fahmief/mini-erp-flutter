@@ -1,6 +1,8 @@
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
+import 'account_database.dart';
+import 'accounts.dart';
 import 'inventory.dart';
 import 'master_data.dart';
 import 'master_data_database.dart';
@@ -11,7 +13,7 @@ Future<Database> openErpDatabase({String? databasePath}) async {
       databasePath ?? path.join(await getDatabasesPath(), 'mini_erp.db');
   return openDatabase(
     filename,
-    version: 3,
+    version: 4,
     onConfigure: (database) => database.execute('PRAGMA foreign_keys = ON'),
     onCreate: (database, _) async {
       await database.execute('''
@@ -35,10 +37,12 @@ Future<Database> openErpDatabase({String? databasePath}) async {
       ''');
       await _createSalesTables(database);
       await addMasterDataSchema(database);
+      await addAccountsSchema(database);
     },
     onUpgrade: (database, oldVersion, _) async {
       if (oldVersion < 2) await _createSalesTables(database);
       if (oldVersion < 3) await addMasterDataSchema(database);
+      if (oldVersion < 4) await addAccountsSchema(database);
     },
   );
 }
@@ -67,9 +71,10 @@ Future<void> _createSalesTables(Database database) async {
 
 class SqliteInventoryRepository
     implements InventoryRepository, SalesRepository {
-  SqliteInventoryRepository(this._open);
+  SqliteInventoryRepository(this._open, this._requirePermission);
 
   final Future<Database> Function() _open;
+  final RequireErpPermission _requirePermission;
   Future<Database>? _connection;
 
   Future<Database> _database() async {
@@ -83,7 +88,11 @@ class SqliteInventoryRepository
   }
 
   @override
-  Future<List<StockBalance>> listStock() async => _readStock(await _database());
+  Future<List<StockBalance>> listStock() async {
+    final database = await _database();
+    await _requirePermission(database, ErpPermission.viewStock);
+    return _readStock(database);
+  }
 
   Future<List<StockBalance>> _readStock(DatabaseExecutor database) async {
     final rows = await database.rawQuery('''
@@ -136,6 +145,7 @@ class SqliteInventoryRepository
     final database = await _database();
     try {
       await database.transaction((transaction) async {
+        await _requirePermission(transaction, ErpPermission.manageMasterData);
         await _requireActiveCategory(transaction, categoryId);
         await transaction.insert('products', {
           'sku': normalizedSku,
@@ -172,6 +182,7 @@ class SqliteInventoryRepository
     );
     final database = await _database();
     await database.transaction((transaction) async {
+      await _requirePermission(transaction, ErpPermission.manageMasterData);
       final products = await transaction.query(
         'products',
         columns: ['category_id'],
@@ -210,6 +221,7 @@ class SqliteInventoryRepository
     }
     final database = await _database();
     await database.transaction((transaction) async {
+      await _requirePermission(transaction, ErpPermission.receiveStock);
       final product = await transaction.query(
         'products',
         columns: ['name', 'is_active'],
@@ -251,6 +263,7 @@ class SqliteInventoryRepository
 
     final database = await _database();
     return database.transaction((transaction) async {
+      await _requirePermission(transaction, ErpPermission.manageSales);
       final stockByProduct = {
         for (final balance in await _readStock(transaction))
           balance.product.id: balance,
@@ -299,6 +312,7 @@ class SqliteInventoryRepository
     final start = DateTime(day.year, day.month, day.day);
     final end = DateTime(day.year, day.month, day.day + 1);
     final database = await _database();
+    await _requirePermission(database, ErpPermission.manageSales);
     final rows = await database.rawQuery(
       '''
       SELECT s.id AS sale_id, s.sold_at, $_productColumns,

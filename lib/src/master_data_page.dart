@@ -8,12 +8,27 @@ import 'master_data.dart';
 import 'master_data_view_model.dart';
 
 class MasterDataPage extends StatelessWidget {
-  const MasterDataPage({super.key, required this.repository});
+  const MasterDataPage({
+    super.key,
+    required this.repository,
+    required this.canEdit,
+  });
 
   final MasterDataRepository repository;
+  final bool canEdit;
 
   @override
   Widget build(BuildContext context) {
+    if (!canEdit) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Pemasok')),
+        body: _MasterDataTab(
+          kind: MasterDataKind.supplier,
+          repository: repository,
+          canEdit: false,
+        ),
+      );
+    }
     return DefaultTabController(
       length: MasterDataKind.values.length,
       child: Scaffold(
@@ -28,7 +43,7 @@ class MasterDataPage extends StatelessWidget {
         body: TabBarView(
           children: [
             for (final kind in MasterDataKind.values)
-              _MasterDataTab(kind: kind, repository: repository),
+              _MasterDataTab(kind: kind, repository: repository, canEdit: true),
           ],
         ),
       ),
@@ -37,10 +52,15 @@ class MasterDataPage extends StatelessWidget {
 }
 
 class _MasterDataTab extends StatefulWidget {
-  const _MasterDataTab({required this.kind, required this.repository});
+  const _MasterDataTab({
+    required this.kind,
+    required this.repository,
+    required this.canEdit,
+  });
 
   final MasterDataKind kind;
   final MasterDataRepository repository;
+  final bool canEdit;
 
   @override
   State<_MasterDataTab> createState() => _MasterDataTabState();
@@ -116,15 +136,17 @@ class _MasterDataTabState extends State<_MasterDataTab> {
                       onChanged: (value) =>
                           setState(() => _query = value.trim().toLowerCase()),
                     ),
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: FilledButton.icon(
-                        onPressed: _openEditor,
-                        icon: const Icon(Icons.add),
-                        label: Text('Tambah $label'),
+                    if (widget.canEdit) ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: FilledButton.icon(
+                          onPressed: _openEditor,
+                          icon: const Icon(Icons.add),
+                          label: Text('Tambah $label'),
+                        ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 12),
                     if (_model.loading && _model.records.isEmpty)
                       const Center(child: CircularProgressIndicator())
@@ -147,7 +169,9 @@ class _MasterDataTabState extends State<_MasterDataTab> {
                     for (final record in results)
                       _MasterDataTile(
                         record: record,
-                        onEdit: () => _openEditor(record: record),
+                        onEdit: widget.canEdit
+                            ? () => _openEditor(record: record)
+                            : null,
                       ),
                   ],
                 ),
@@ -164,7 +188,7 @@ class _MasterDataTile extends StatelessWidget {
   const _MasterDataTile({required this.record, required this.onEdit});
 
   final MasterDataRecord record;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -178,11 +202,13 @@ class _MasterDataTile extends StatelessWidget {
       child: ListTile(
         title: Text(record.name),
         subtitle: details.isEmpty ? null : Text(details.join(' · ')),
-        trailing: IconButton(
-          tooltip: 'Ubah ${record.name}',
-          onPressed: onEdit,
-          icon: const Icon(Icons.edit_outlined),
-        ),
+        trailing: onEdit == null
+            ? null
+            : IconButton(
+                tooltip: 'Ubah ${record.name}',
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined),
+              ),
         onTap: onEdit,
       ),
     );

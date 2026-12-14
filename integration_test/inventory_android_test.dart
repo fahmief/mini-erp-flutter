@@ -7,6 +7,8 @@ import 'package:mini_erp_toko/src/master_data_database.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
+import '../test/support/account_fixture.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -23,14 +25,20 @@ void main() {
         await deleteDatabase(file);
       });
 
-      final repository = SqliteInventoryRepository(() async => database);
+      final accounts = await authenticateTestAdmin(database);
+      final repository = SqliteInventoryRepository(
+        () async => database,
+        accounts.requirePermission,
+      );
       await tester.pumpWidget(
         MiniErpApp(
           repository: repository,
           salesRepository: repository,
           masterDataRepository: SqliteMasterDataRepository(
             () async => database,
+            accounts.requirePermission,
           ),
+          accountRepository: accounts,
         ),
       );
       await tester.pumpAndSettle();
@@ -133,7 +141,11 @@ void main() {
       await database.close();
       final reopened = await openErpDatabase(databasePath: file);
       try {
-        final repository = SqliteInventoryRepository(() async => reopened);
+        final accounts = await authenticateTestAdmin(reopened);
+        final repository = SqliteInventoryRepository(
+          () async => reopened,
+          accounts.requirePermission,
+        );
         final balance = (await repository.listStock()).single;
         expect(balance.product.sku, 'KOPI-01');
         expect(balance.product.sellingPrice, 15000);
@@ -150,7 +162,9 @@ void main() {
             salesRepository: repository,
             masterDataRepository: SqliteMasterDataRepository(
               () async => reopened,
+              accounts.requirePermission,
             ),
+            accountRepository: accounts,
           ),
         );
         await tester.pumpAndSettle();
