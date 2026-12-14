@@ -1,0 +1,96 @@
+Login dan Hak Akses Lite-ERP Flutter
+Commit aplikasi 8edd4330d1813bcb03bf4687b48316269800b4ef
+14 Desember 2026
+
+Flutter 3.50.2 • channel [user-branch] • https://github.com/flutter/flutter.git
+Framework • revision 7ba05ddf9b (9 days ago) • 2026-12-04 15:16:04 -0800
+Engine • hash 30b324ad2b91dcbebcffcb12b29235730e06170e (revision 243fd89367) (11 days ago) • 2026-12-02 22:13:26.000Z
+Tools • Dart 3.14.2 • DevTools 2.61.0
+flutter analyze --no-pub
+Analyzing sumber-windows...
+No issues found! (ran in 2.2s)
+flutter test --no-pub --reporter expanded
+00:00 +0: loading test/account_repository_test.dart
+00:00 +0: test/inventory_repository_test.dart: (setUpAll)
+00:00 +0: test/inventory_repository_test.dart: UJI-01 menolak SKU yang sama setelah normalisasi
+00:00 +1: test/inventory_repository_test.dart: FR-01 mengubah nama dan harga dengan identitas tetap
+00:00 +2: test/inventory_repository_test.dart: UJI-04 stok awal nol dan penerimaan menambah stok produk
+00:00 +3: test/inventory_repository_test.dart: FR-02 menolak jumlah nol dan tetap mempertahankan stok
+00:00 +4: test/inventory_repository_test.dart: UJI-12 menormalkan kunci dan menyimpan perubahan master
+00:00 +5: test/inventory_repository_test.dart: FR-01 menyimpan atribut produk dan memvalidasi pilihan kategori
+00:00 +6: test/inventory_repository_test.dart: UJI-12 produk nonaktif menolak transaksi dan riwayat tetap terbaca
+00:00 +7: test/inventory_repository_test.dart: (tearDownAll)
+00:00 +7: test/account_repository_test.dart: (setUpAll)
+00:01 +7: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:07 +8: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:07 +9: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:07 +10: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:07 +11: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:07 +12: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:07 +13: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:07 +14: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:07 +15: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:09 +16: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:09 +17: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:09 +18: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:10 +19: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:10 +20: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:15 +21: test/account_repository_test.dart: UJI-13 admin terakhir terlindungi dan perubahan peran mengakhiri sesi sendiri
+00:23 +22: test/account_repository_test.dart: UJI-13 izin diperiksa di repository sebelum perubahan stok dan master
+00:41 +23: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+01:05 +24: test/account_repository_test.dart: (tearDownAll)
+01:05 +24: All tests passed!
+
+Mini_ERP_Test_API_24 / Android 7.0 / API 24 / x86_64
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/accounts_android_test.dart
+00:00 +0: loading integration_test/accounts_android_test.dart
+Running Gradle task 'assembleDebug'...                             52.4s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           4.7s
+00:00 +0: UJI-13 pergantian peran dan login setelah upgrade SQLite 3 ke 4
+00:59 +1: (tearDownAll)
+01:00 +1: All tests passed!
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/master_data_android_test.dart
+00:00 +0: loading integration_test/master_data_android_test.dart
+Running Gradle task 'assembleDebug'...                             40.0s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           4.6s
+00:00 +0: UJI-12 dan UJI-23 Master Data berfungsi setelah upgrade v2
+00:26 +1: (tearDownAll)
+00:27 +1: All tests passed!
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/inventory_android_test.dart
+00:00 +0: loading integration_test/inventory_android_test.dart
+Running Gradle task 'assembleDebug'...                             45.1s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           4.6s
+00:00 +0: Penjualan dan riwayat tetap tersedia setelah SQLite dibuka ulang
+00:22 +1: (tearDownAll)
+00:23 +1: All tests passed!
+flutter build apk --debug --no-pub
+Running Gradle task 'assembleDebug'...                            116.0s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+
+Verifikasi APK reguler di emulator uji
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.example.mini_erp_toko/.MainActivity }
+Status: ok
+Activity: com.example.mini_erp_toko/.MainActivity
+ThisTime: 4796
+TotalTime: 4796
+WaitTime: 4807
+Complete
+Admin fiktif dibuat dan Produk terbuka.
+Starting: Intent { cmp=com.example.mini_erp_toko/.MainActivity }
+Status: ok
+Activity: com.example.mini_erp_toko/.MainActivity
+ThisTime: 2483
+TotalTime: 2483
+WaitTime: 2518
+Complete
+/data/local/tmp/login-android.png: 1 file pulled, 0 skipped. 1.1 MB/s (74372 bytes in 0.064s)
+APK meminta masuk kembali setelah proses dihentikan.
+Admin yang tersimpan dapat masuk kembali.
+/data/local/tmp/akun-android.png: 1 file pulled, 0 skipped. 31.8 MB/s (59989 bytes in 0.002s)
+Daftar akun menampilkan Admin Demo Uji.
+SHA256 mini-erp-login.apk 411B919BA404C84FCADDAA53C7CA308371AE6E17305E2ABB5460BC8ED4F55060
