@@ -1,0 +1,100 @@
+Purchase Order Lite-ERP Flutter
+Commit aplikasi fdd7e4f52e1edac6958e8b02c829bc18e7868aa3
+14 Desember 2026
+
+Flutter 3.50.2 • channel [user-branch] • https://github.com/flutter/flutter.git
+Framework • revision 7ba05ddf9b (9 days ago) • 2026-12-04 15:16:04 -0800
+Engine • hash 30b324ad2b91dcbebcffcb12b29235730e06170e (revision 243fd89367) (11 days ago) • 2026-12-02 22:13:26.000Z
+Tools • Dart 3.14.2 • DevTools 2.61.0
+flutter analyze --no-pub
+Analyzing sumber...
+No issues found! (ran in 5.5s)
+flutter test --no-pub --reporter expanded
+00:00 +0: loading test/account_repository_test.dart
+00:00 +0: test/inventory_repository_test.dart: (setUpAll)
+00:00 +0: test/inventory_repository_test.dart: UJI-01 menolak SKU yang sama setelah normalisasi
+00:00 +1: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:00 +2: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:00 +3: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:00 +4: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:00 +5: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:00 +6: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:00 +7: test/account_repository_test.dart: UJI-13 hanya satu setup admin berhasil dan kata sandi memakai salt berbeda
+00:13 +8: test/account_repository_test.dart: UJI-13 admin terakhir terlindungi dan perubahan peran mengakhiri sesi sendiri
+00:19 +9: test/account_repository_test.dart: UJI-13 izin diperiksa di repository sebelum perubahan stok dan master
+00:30 +10: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:38 +11: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:38 +12: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:38 +13: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:38 +14: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:40 +15: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:41 +16: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:41 +17: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:41 +18: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:41 +19: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:41 +20: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:41 +21: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:42 +22: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:44 +23: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:45 +24: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:45 +25: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:46 +26: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:46 +27: test/account_repository_test.dart: UJI-13 reset, perubahan peran, dan penonaktifan akun tersimpan
+00:50 +28: test/account_repository_test.dart: (tearDownAll)
+00:50 +28: All tests passed!
+
+flutter analyze --no-pub (setelah penyesuaian pemuatan daftar PO)
+Analyzing sumber...
+No issues found! (ran in 3.7s)
+
+Mini_ERP_Test_API_24 / API 24 / x86_64
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/purchase_order_android_test.dart
+00:00 +0: loading integration_test/purchase_order_android_test.dart
+Running Gradle task 'assembleDebug'...                             83.1s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...          20.2s
+00:00 +0: UJI-14 dan UJI-15 PO multi-item terkunci setelah persetujuan
+00:30 +1: (tearDownAll)
+00:30 +1: All tests passed!
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/accounts_android_test.dart
+00:00 +0: loading integration_test/accounts_android_test.dart
+Running Gradle task 'assembleDebug'...                             14.6s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           3.7s
+00:00 +0: UJI-13 pergantian peran dan login setelah upgrade dari SQLite 3
+00:52 +1: (tearDownAll)
+00:52 +1: All tests passed!
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/inventory_android_test.dart
+00:00 +0: loading integration_test/inventory_android_test.dart
+Running Gradle task 'assembleDebug'...                             11.8s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           3.7s
+00:00 +0: Penjualan dan riwayat tetap tersedia setelah SQLite dibuka ulang
+00:22 +1: (tearDownAll)
+00:23 +1: All tests passed!
+flutter build apk --debug --no-pub
+Running Gradle task 'assembleDebug'...                            110.8s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+
+SHA256 mini-erp-po.apk 1C9DBD6DA3657F38732DAC93DE85EBD9871358EB1D0D45059E76A0FCC5C0931C
+
+Uji ulang kode akhir dan pembukaan APK reguler
+Uji ulang PO setelah emulator dinyalakan kembali
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/purchase_order_android_test.dart
+00:00 +0: loading integration_test/purchase_order_android_test.dart
+Running Gradle task 'assembleDebug'...                             14.3s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           4.2s
+00:00 +0: UJI-14 dan UJI-15 PO multi-item terkunci setelah persetujuan
+00:32 +1: (tearDownAll)
+00:32 +1: All tests passed!
+mini-erp-po.apk: 1 file pushed, 0 skipped. 162.4 MB/s (186909516 bytes in 1.098s)
+Performing Push Install
+Success
+Starting: Intent { cmp=com.example.mini_erp_toko/.MainActivity }
+Status: ok
+Activity: com.example.mini_erp_toko/.MainActivity
+ThisTime: 2237
+TotalTime: 2237
+WaitTime: 2243
+Complete
