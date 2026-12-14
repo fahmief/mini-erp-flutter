@@ -6,6 +6,15 @@ import 'inventory.dart';
 String rupiah(int value) =>
     'Rp${NumberFormat.decimalPattern('id').format(value)}';
 
+String rupiahTotal(BigInt amount) {
+  if (amount.isValidInt) return rupiah(amount.toInt());
+  final groups = amount.toString().replaceAll(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    '.',
+  );
+  return 'Rp$groups';
+}
+
 class ProductsPage extends StatefulWidget {
   const ProductsPage({
     super.key,

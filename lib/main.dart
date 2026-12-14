@@ -14,6 +14,9 @@ import 'src/inventory_view_model.dart';
 import 'src/master_data.dart';
 import 'src/master_data_database.dart';
 import 'src/master_data_page.dart';
+import 'src/purchase_order.dart';
+import 'src/purchase_order_database.dart';
+import 'src/purchase_orders_page.dart';
 import 'src/sales.dart';
 import 'src/sales_history_page.dart';
 import 'src/sales_history_view_model.dart';
@@ -36,6 +39,10 @@ void main() {
         accounts.requirePermission,
       ),
       accountRepository: accounts,
+      purchaseOrderRepository: SqlitePurchaseOrderRepository(
+        openErpDatabase,
+        accounts.requirePermission,
+      ),
     ),
   );
 }
@@ -47,12 +54,14 @@ class MiniErpApp extends StatelessWidget {
     required this.salesRepository,
     required this.masterDataRepository,
     required this.accountRepository,
+    this.purchaseOrderRepository,
   });
 
   final InventoryRepository repository;
   final SalesRepository salesRepository;
   final MasterDataRepository masterDataRepository;
   final AccountRepository accountRepository;
+  final PurchaseOrderRepository? purchaseOrderRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +88,7 @@ class MiniErpApp extends StatelessWidget {
           repository: repository,
           salesRepository: salesRepository,
           masterDataRepository: masterDataRepository,
+          purchaseOrderRepository: purchaseOrderRepository,
           session: session,
           account: account,
         ),
@@ -93,6 +103,7 @@ class _InventoryHome extends StatefulWidget {
     required this.repository,
     required this.salesRepository,
     required this.masterDataRepository,
+    required this.purchaseOrderRepository,
     required this.session,
     required this.account,
   });
@@ -100,6 +111,7 @@ class _InventoryHome extends StatefulWidget {
   final InventoryRepository repository;
   final SalesRepository salesRepository;
   final MasterDataRepository masterDataRepository;
+  final PurchaseOrderRepository? purchaseOrderRepository;
   final AccountViewModel session;
   final LocalAccount account;
 
@@ -217,6 +229,22 @@ class _InventoryHomeState extends State<_InventoryHome> {
           appBar: AppBar(
             title: Text(_page.title),
             actions: [
+              if (widget.purchaseOrderRepository case final repository?)
+                IconButton(
+                  tooltip: 'Purchase Order',
+                  icon: const Icon(Icons.assignment_outlined),
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => PurchaseOrdersPage(
+                        repository: repository,
+                        canEdit: _role.allows(
+                          ErpPermission.managePurchaseOrders,
+                        ),
+                        approvedOnly: _role == UserRole.warehouse,
+                      ),
+                    ),
+                  ),
+                ),
               if (_page == _ErpPage.products)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),

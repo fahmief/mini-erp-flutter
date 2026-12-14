@@ -15,7 +15,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'UJI-13 pergantian peran dan login setelah upgrade SQLite 3 ke 4',
+    'UJI-13 pergantian peran dan login setelah upgrade dari SQLite 3',
     (tester) async {
       final file = path.join(
         await getDatabasesPath(),
@@ -54,7 +54,7 @@ void main() {
 
       final database = await openErpDatabase(databasePath: file);
       addTearDown(database.close);
-      expect(await database.getVersion(), 4);
+      expect(await database.getVersion(), 5);
       expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
       final accounts = SqliteAccountRepository(() async => database);
       final inventory = SqliteInventoryRepository(

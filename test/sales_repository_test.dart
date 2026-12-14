@@ -291,7 +291,7 @@ void main() {
         permitTestAccount,
       );
       final stock = (await migrated.listStock()).single;
-      expect(await upgraded.getVersion(), 4);
+      expect(await upgraded.getVersion(), 5);
       expect(stock.product.id, 17);
       expect(stock.product.sku, 'BISKUIT-01');
       expect(stock.product.categoryName, 'Umum');
