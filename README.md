@@ -2,7 +2,7 @@
 
 Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Satu operator toko memakai aplikasi Flutter di Android untuk mencatat barang masuk dan penjualan, lalu memeriksa sisa stok dan riwayat transaksi.
 
-**Status proyek** · Tahap penjualan. Produk, barang masuk, dan penjualan tersimpan di SQLite. Ringkasan menampilkan jumlah masuk, terjual, dan sisa stok. Layar riwayat per tanggal masuk tahap berikutnya.
+**Status proyek** · Fitur MVP tersedia. Produk, barang masuk, dan penjualan tersimpan di SQLite. Ringkasan menampilkan jumlah masuk, terjual, dan sisa stok. Riwayat menampilkan transaksi pada tanggal yang dipilih.
 
 ## Menjalankan aplikasi
 
@@ -27,6 +27,8 @@ Jika ada beberapa perangkat Android, pilih satu dengan menambahkan `-d` dan ID d
 Jika versi persediaan masih aktif lewat `flutter run`, tekan `q` di terminal dan jalankan aplikasi lagi. Pembukaan aplikasi menjalankan migrasi SQLite ke versi 2 untuk memakai produk dan penerimaan yang sudah tersimpan.
 
 Tambah produk dari tab **Produk**, lalu catat penerimaan di **Stok**. Di tab **Penjualan**, pilih **Tambah ke keranjang**, isi jumlah jual, lalu pilih **Simpan penjualan**. Aplikasi menampilkan nomor transaksi saat berhasil. Buka **Stok** untuk memeriksa jumlah terjual dan sisanya.
+
+Buka **Riwayat** dan pilih tanggal. Ketuk nomor penjualan untuk melihat produk, kuantitas, dan harga satuan saat penjualan dicatat.
 
 Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal. Langkah uji pada emulator ada di [rencana pengujian](docs/pengujian.md).
 

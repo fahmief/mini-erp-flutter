@@ -9,112 +9,144 @@ import 'package:sqflite/sqflite.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Barang masuk dan penjualan tersimpan di SQLite Android', (
-    tester,
-  ) async {
-    final file = path.join(
-      await getDatabasesPath(),
-      'inventory_test_${DateTime.now().microsecondsSinceEpoch}.db',
-    );
-    final database = await openErpDatabase(databasePath: file);
-    addTearDown(() async {
-      if (database.isOpen) await database.close();
-      await deleteDatabase(file);
-    });
+  testWidgets(
+    'Penjualan dan riwayat tetap tersedia setelah SQLite dibuka ulang',
+    (tester) async {
+      final file = path.join(
+        await getDatabasesPath(),
+        'inventory_test_${DateTime.now().microsecondsSinceEpoch}.db',
+      );
+      final database = await openErpDatabase(databasePath: file);
+      addTearDown(() async {
+        if (database.isOpen) await database.close();
+        await deleteDatabase(file);
+      });
 
-    final repository = SqliteInventoryRepository(() async => database);
-    await tester.pumpWidget(
-      MiniErpApp(repository: repository, salesRepository: repository),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Tambah produk'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('product-sku')),
-      'kopi-01',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('product-name')),
-      'Kopi Bubuk',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('product-price')),
-      '12000',
-    );
-    await tester.tap(find.text('Simpan'));
-    await tester.pumpAndSettle();
-    expect(find.text('KOPI-01 · Rp12.000'), findsOneWidget);
-
-    Future<void> selectTab(String tab) async {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text(tab),
-        ),
+      final repository = SqliteInventoryRepository(() async => database);
+      await tester.pumpWidget(
+        MiniErpApp(repository: repository, salesRepository: repository),
       );
       await tester.pumpAndSettle();
-    }
-
-    Future<void> addSaleQuantity(String quantity) async {
-      await tester.tap(find.text('Tambah ke keranjang'));
+      await tester.tap(find.text('Tambah produk'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.byKey(const ValueKey('sale-quantity')),
-        quantity,
+        find.byKey(const ValueKey('product-sku')),
+        'kopi-01',
       );
-      await tester.tap(find.text('Tambah'));
+      await tester.enterText(
+        find.byKey(const ValueKey('product-name')),
+        'Kopi Bubuk',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('product-price')),
+        '12000',
+      );
+      await tester.tap(find.text('Simpan'));
       await tester.pumpAndSettle();
-    }
+      expect(find.text('KOPI-01 · Rp12.000'), findsOneWidget);
 
-    await selectTab('Stok');
-    expect(find.text('0 unit'), findsOneWidget);
+      Future<void> selectTab(String tab) async {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(tab),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
 
-    await tester.tap(find.text('Barang masuk'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('receipt-quantity')),
-      '10',
-    );
-    await tester.tap(find.text('Simpan'));
-    await tester.pumpAndSettle();
-    expect(find.text('10 unit'), findsOneWidget);
+      Future<void> addSaleQuantity(String quantity) async {
+        await tester.tap(find.text('Tambah ke keranjang'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('sale-quantity')),
+          quantity,
+        );
+        await tester.tap(find.text('Tambah'));
+        await tester.pumpAndSettle();
+      }
 
-    await selectTab('Penjualan');
-    await addSaleQuantity('3');
-    expect(find.text('Rp36.000'), findsOneWidget);
-    await tester.tap(find.text('Simpan penjualan'));
-    await tester.pumpAndSettle();
-    expect(find.text('Penjualan #1 tersimpan · Rp36.000'), findsOneWidget);
+      await selectTab('Stok');
+      expect(find.text('0 unit'), findsOneWidget);
 
-    await selectTab('Stok');
-    expect(find.text('7 unit'), findsOneWidget);
-    expect(find.textContaining('Masuk 10 · Terjual 3'), findsOneWidget);
+      await tester.tap(find.text('Barang masuk'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('receipt-quantity')),
+        '10',
+      );
+      await tester.tap(find.text('Simpan'));
+      await tester.pumpAndSettle();
+      expect(find.text('10 unit'), findsOneWidget);
 
-    await selectTab('Penjualan');
-    await addSaleQuantity('8');
-    await tester.tap(find.text('Simpan penjualan'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Stok Kopi Bubuk kurang. Tersedia 7 unit.'),
-      findsOneWidget,
-    );
-    expect(find.text('Rp96.000'), findsOneWidget);
+      await selectTab('Penjualan');
+      await addSaleQuantity('3');
+      expect(find.text('Rp36.000'), findsOneWidget);
+      await tester.tap(find.text('Simpan penjualan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Penjualan #1 tersimpan · Rp36.000'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await database.close();
-    final reopened = await openErpDatabase(databasePath: file);
-    try {
-      final repository = SqliteInventoryRepository(() async => reopened);
-      final balance = (await repository.listStock()).single;
-      expect(balance.product.sku, 'KOPI-01');
-      expect(balance.available, 7);
-      expect(balance.sold, 3);
-      expect(await reopened.query('sales'), hasLength(1));
-      final detail = (await reopened.query('sale_items')).single;
-      expect(detail['quantity'], 3);
-      expect(detail['unit_price'], 12000);
-    } finally {
-      await reopened.close();
-    }
-  });
+      await selectTab('Stok');
+      expect(find.text('7 unit'), findsOneWidget);
+      expect(find.textContaining('Masuk 10 · Terjual 3'), findsOneWidget);
+
+      await selectTab('Penjualan');
+      await addSaleQuantity('8');
+      await tester.tap(find.text('Simpan penjualan'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Stok Kopi Bubuk kurang. Tersedia 7 unit.'),
+        findsOneWidget,
+      );
+      expect(find.text('Rp96.000'), findsOneWidget);
+
+      await selectTab('Produk');
+      await tester.tap(find.byTooltip('Ubah Kopi Bubuk'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('product-price')),
+        '15000',
+      );
+      await tester.tap(find.text('Simpan'));
+      await tester.pumpAndSettle();
+
+      await selectTab('Riwayat');
+      await tester.tap(find.text('Penjualan #1'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Rp12.000 per unit'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Hari sebelumnya'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Belum ada penjualan pada tanggal ini.'),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await database.close();
+      final reopened = await openErpDatabase(databasePath: file);
+      try {
+        final repository = SqliteInventoryRepository(() async => reopened);
+        final balance = (await repository.listStock()).single;
+        expect(balance.product.sku, 'KOPI-01');
+        expect(balance.product.sellingPrice, 15000);
+        expect(balance.available, 7);
+        expect(balance.sold, 3);
+        expect(await reopened.query('sales'), hasLength(1));
+        final detail = (await reopened.query('sale_items')).single;
+        expect(detail['quantity'], 3);
+        expect(detail['unit_price'], 12000);
+
+        await tester.pumpWidget(
+          MiniErpApp(repository: repository, salesRepository: repository),
+        );
+        await tester.pumpAndSettle();
+        await selectTab('Riwayat');
+        expect(find.text('Penjualan #1'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+      } finally {
+        await reopened.close();
+      }
+    },
+  );
 }

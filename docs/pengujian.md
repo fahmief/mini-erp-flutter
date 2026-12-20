@@ -90,7 +90,15 @@ Pada 7 Desember 2026, `flutter analyze` selesai tanpa temuan dan 14 tes lokal lu
 
 Pada emulator uji Android API 24 x86_64, pencatatan penjualan 3 unit dari stok 10 unit menampilkan total Rp36.000. Aplikasi menolak penjualan 8 unit saat tersisa 7 unit. Setelah database dibuka ulang, stok masih 7 unit dan satu penjualan dengan harga satuan Rp12.000 terbaca.
 
-Untuk UJI-09, harga transaksi sebelum dan sesudah perubahan harga master sudah diperiksa di SQLite. Pemeriksaan layar Riwayat dan filter tanggal untuk UJI-09 sampai UJI-11 diteruskan saat FR-05 tersedia.
+Pada tahap penjualan, UJI-09 memeriksa harga transaksi sebelum dan sesudah perubahan harga master di SQLite.
+
+### Hasil tahap riwayat
+
+Pada 7 Desember 2026, `flutter analyze` selesai tanpa temuan dan 17 tes lokal lulus dengan Flutter 3.50.2. UJI-11 memeriksa batas tengah malam berdasarkan hari lokal dan urutan transaksi terbaru. Tes ViewModel memastikan respons untuk tanggal lama tidak menggantikan hasil tanggal yang dipilih kemudian.
+
+Tes integrasi Android API 24 x86_64 lulus. Setelah harga master diubah menjadi Rp15.000, layar Riwayat tetap menampilkan Rp12.000 per unit untuk penjualan lama (UJI-09). Memilih tanggal sebelumnya menampilkan keadaan kosong (UJI-11).
+
+Untuk UJI-10, alur diperiksa dengan membuka ulang database pada tes integrasi dan dengan menghentikan lalu membuka kembali proses APK reguler di emulator uji. Stok masih 7 unit dan layar Riwayat memuat satu transaksi dengan harga Rp12.000 per unit.
 
 Untuk mengulang skenario Android, jalankan pada emulator uji. Sesuaikan ID dengan hasil `flutter devices`.
 

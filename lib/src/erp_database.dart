@@ -102,12 +102,7 @@ class SqliteInventoryRepository
     return [
       for (final row in rows)
         StockBalance(
-          product: Product(
-            id: row['id'] as int,
-            sku: row['sku'] as String,
-            name: row['name'] as String,
-            sellingPrice: row['selling_price'] as int,
-          ),
+          product: _productFromRow(row),
           received: row['received'] as int,
           sold: row['sold'] as int,
         ),
@@ -222,7 +217,7 @@ class SqliteInventoryRepository
         }
         saleItems.add(
           SaleItem(
-            productId: entry.key,
+            product: balance.product,
             quantity: entry.value.toInt(),
             unitPrice: balance.product.sellingPrice,
           ),
@@ -245,6 +240,51 @@ class SqliteInventoryRepository
     });
   }
 
+  @override
+  Future<List<Sale>> listSalesForDay(DateTime day) async {
+    final start = DateTime(day.year, day.month, day.day);
+    final end = DateTime(day.year, day.month, day.day + 1);
+    final database = await _database();
+    final rows = await database.rawQuery(
+      '''
+      SELECT s.id AS sale_id, s.sold_at, p.id, p.sku, p.name, p.selling_price,
+             i.quantity, i.unit_price
+      FROM sales s
+      JOIN sale_items i ON i.sale_id = s.id
+      JOIN products p ON p.id = i.product_id
+      WHERE s.sold_at >= ? AND s.sold_at < ?
+      ORDER BY s.sold_at DESC, s.id DESC, i.id
+      ''',
+      [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
+    );
+
+    final sales = <int, ({DateTime soldAt, List<SaleItem> items})>{};
+    for (final row in rows) {
+      final sale = sales.putIfAbsent(
+        row['sale_id'] as int,
+        () => (
+          soldAt: DateTime.fromMillisecondsSinceEpoch(row['sold_at'] as int),
+          items: <SaleItem>[],
+        ),
+      );
+      sale.items.add(
+        SaleItem(
+          product: _productFromRow(row),
+          quantity: row['quantity'] as int,
+          unitPrice: row['unit_price'] as int,
+        ),
+      );
+    }
+    return [
+      for (final entry in sales.entries)
+        Sale(
+          id: entry.key,
+          soldAt: entry.value.soldAt,
+          items: entry.value.items,
+        ),
+    ];
+  }
+
   void _validateProduct(String name, int sellingPrice) {
     if (name.trim().isEmpty) {
       throw const ErpInputException('Masukkan nama produk.');
@@ -253,4 +293,13 @@ class SqliteInventoryRepository
       throw const ErpInputException('Harga harus lebih dari nol.');
     }
   }
+}
+
+Product _productFromRow(Map<String, Object?> row) {
+  return Product(
+    id: row['id'] as int,
+    sku: row['sku'] as String,
+    name: row['name'] as String,
+    sellingPrice: row['selling_price'] as int,
+  );
 }

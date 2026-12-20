@@ -60,6 +60,13 @@ void main() {
       expect(header['id'], sale.id);
       expect(header['sold_at'], sale.soldAt.millisecondsSinceEpoch);
       expect(await database.query('sale_items'), hasLength(2));
+      final persisted = (await repository.listSalesForDay(sale.soldAt)).single;
+      expect(persisted.id, sale.id);
+      expect(persisted.items.map((item) => item.product.sku), [
+        'KOPI-01',
+        'GULA-01',
+      ]);
+      expect(persisted.total, BigInt.from(46000));
       final initial = await stockByProduct();
       expect(initial[coffee]!.received, 10);
       expect(initial[coffee]!.sold, 3);
@@ -153,16 +160,75 @@ void main() {
     () async {
       final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 2);
       final items = [SaleItemInput(productId: coffee, quantity: 1)];
-      await repository.saveSale(items);
+      final first = await repository.saveSale(items);
       await repository.updateProduct(
         productId: coffee,
         name: 'Kopi Bubuk',
         sellingPrice: 15000,
       );
-      await repository.saveSale(items);
+      final second = await repository.saveSale(items);
 
-      final details = await database.query('sale_items', orderBy: 'id');
-      expect(details.map((row) => row['unit_price']), [12000, 15000]);
+      final oldHistory = await repository.listSalesForDay(first.soldAt);
+      final newHistory = await repository.listSalesForDay(second.soldAt);
+      expect(
+        oldHistory
+            .singleWhere((sale) => sale.id == first.id)
+            .items
+            .single
+            .unitPrice,
+        12000,
+      );
+      expect(
+        newHistory
+            .singleWhere((sale) => sale.id == second.id)
+            .items
+            .single
+            .unitPrice,
+        15000,
+      );
+    },
+  );
+
+  test(
+    'UJI-11 riwayat memakai batas hari lokal dan menampilkan yang terbaru',
+    () async {
+      final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 10);
+
+      Future<int> recordAt(DateTime date) async {
+        final id = await database.insert('sales', {
+          'sold_at': date.millisecondsSinceEpoch,
+        });
+        await database.insert('sale_items', {
+          'sale_id': id,
+          'product_id': coffee,
+          'quantity': 1,
+          'unit_price': 12000,
+        });
+        return id;
+      }
+
+      final day = DateTime(2026, 12, 7);
+      final previousDay = DateTime(2026, 12, 6);
+      final nextDay = DateTime(2026, 12, 8);
+      final previous = await recordAt(
+        day.subtract(const Duration(milliseconds: 1)),
+      );
+      final morning = await recordAt(day);
+      final evening = await recordAt(
+        nextDay.subtract(const Duration(milliseconds: 1)),
+      );
+      final next = await recordAt(nextDay);
+
+      expect((await repository.listSalesForDay(day)).map((sale) => sale.id), [
+        evening,
+        morning,
+      ]);
+      expect(
+        (await repository.listSalesForDay(previousDay)).single.id,
+        previous,
+      );
+      expect((await repository.listSalesForDay(nextDay)).single.id, next);
+      expect(await repository.listSalesForDay(DateTime(2026, 12, 9)), isEmpty);
     },
   );
 

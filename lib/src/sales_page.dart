@@ -99,7 +99,7 @@ class _SalesPageState extends State<SalesPage> {
           (
             balance: balance,
             item: SaleItem(
-              productId: balance.product.id,
+              product: balance.product,
               quantity: quantity,
               unitPrice: balance.product.sellingPrice,
             ),

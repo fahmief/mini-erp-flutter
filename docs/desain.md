@@ -19,7 +19,7 @@ Navigasi utama mengarah ke Produk, Stok, Penjualan, dan Riwayat. Operator membuk
 | Stok | Daftar produk dengan sisa stok dan rincian jumlah masuk serta terjual. Tombol Barang Masuk membuka form penerimaan. |
 | Barang masuk | Pilihan produk, angka jumlah masuk, dan tombol Simpan. Tampilkan kesalahan input di bawah kolom terkait. |
 | Penjualan | Pemilih produk di atas keranjang. Tiap baris menampilkan nama, kuantitas, dan harga satuan. Bagian bawah menampilkan total dan tombol Simpan Penjualan. Jika stok kurang, tampilkan produk dan sisa stoknya. |
-| Riwayat | Pemilih tanggal di atas daftar transaksi. Setiap transaksi memuat nomor, waktu, dan rincian produk dengan jumlah serta harga saat transaksi. |
+| Riwayat | Pemilih tanggal di atas daftar yang diurutkan dari transaksi terbaru. Ketuk nomor transaksi untuk melihat SKU, nama, kuantitas, dan harga satuan saat transaksi. |
 
 Daftar menampilkan indikator saat memuat, pesan saat kosong, atau pesan galat dan aksi Coba Lagi ketika gagal. Form mempertahankan masukan jika penyimpanan gagal agar operator dapat memperbaiki data atau mencoba lagi.
 
@@ -57,5 +57,7 @@ erDiagram
 Aktifkan pemeriksaan foreign key pada koneksi SQLite. Hitung stok dengan menjumlahkan barang masuk dan unit terjual per produk secara independen, lalu kurangi keduanya. Produk baru memakai nilai awal 0 untuk kedua jumlah itu. Simpan waktu sebagai milidetik sejak epoch. Filter riwayat memakai rentang awal hari terpilih hingga sebelum awal hari berikutnya dalam zona waktu perangkat.
 
 Saat checkout, repository membaca stok dan harga aktual lalu menyimpan penjualan beserta semua detail dalam satu transaksi SQLite. Penyimpanan berhasil hanya jika jumlah tiap produk tersedia dan semua baris selesai ditulis. Harga satuan yang disimpan menjadi rujukan untuk riwayat. [Transaksi sqflite](https://pub.dev/packages/sqflite#transaction)
+
+Riwayat memuat SKU dan nama dari `products` serta kuantitas dan harga satuan dari `sale_items`. ViewModel menyegarkan daftar ketika operator membuka tab atau mengganti tanggal.
 
 Saat aplikasi membuka database versi 1, migrasi ke versi 2 menambahkan tabel `sales` dan `sale_items`. Aplikasi memakai kembali produk dan penerimaan yang sudah tercatat untuk menghitung saldo stok.
