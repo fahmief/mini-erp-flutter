@@ -4,12 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mini_erp_toko/main.dart';
 import 'package:mini_erp_toko/src/account_database.dart';
 import 'package:mini_erp_toko/src/erp_database.dart';
+import 'package:mini_erp_toko/src/goods_receipt_database.dart';
+import 'package:mini_erp_toko/src/master_data.dart';
 import 'package:mini_erp_toko/src/master_data_database.dart';
+import 'package:mini_erp_toko/src/purchase_order.dart';
+import 'package:mini_erp_toko/src/purchase_order_database.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
 import '../test/support/account_fixture.dart';
 import '../test/support/legacy_erp_database.dart';
+import '../test/support/receipt_fixture.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -54,7 +59,7 @@ void main() {
 
       final database = await openErpDatabase(databasePath: file);
       addTearDown(database.close);
-      expect(await database.getVersion(), 5);
+      expect(await database.getVersion(), 6);
       expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
       final accounts = SqliteAccountRepository(() async => database);
       final inventory = SqliteInventoryRepository(
@@ -65,12 +70,21 @@ void main() {
         () async => database,
         accounts.requirePermission,
       );
+      final orders = SqlitePurchaseOrderRepository(
+        () async => database,
+        accounts.requirePermission,
+      );
       await tester.pumpWidget(
         MiniErpApp(
           repository: inventory,
           salesRepository: inventory,
           masterDataRepository: master,
           accountRepository: accounts,
+          purchaseOrderRepository: orders,
+          goodsReceiptRepository: SqliteGoodsReceiptRepository(
+            () async => database,
+            accounts.requirePermission,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -156,15 +170,27 @@ void main() {
       await waitFor(find.text('Pemasok Uji'));
       expect(find.text('Tambah pemasok'), findsNothing);
       await tap(find.byType(BackButton));
+      final supplier = (await master.listMasterData(
+        MasterDataKind.supplier,
+      )).single;
+      final order = await saveTestOrder(
+        orders,
+        supplierId: supplier.id,
+        items: const [PurchaseItemInput(17, 2, 8000)],
+      );
       await signOut();
 
       await signIn('gudang-uji', testPassword);
-      await waitFor(find.text('Barang masuk'));
+      await waitFor(find.text('7 unit'));
       expect(find.text('7 unit'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
-      await tap(find.text('Barang masuk'));
-      await enter('receipt-quantity', '2');
-      await tap(find.text('Simpan'));
+      await tap(find.byTooltip('Purchase Order'));
+      await tap(find.text(order.number));
+      await tap(find.text('Terima barang'));
+      await enter('gr-quantity-KOPI-01', '2');
+      await tap(find.text('Simpan penerimaan'));
+      await waitFor(find.text('GR-000001 tersimpan. PO selesai.'));
+      await tap(find.byType(BackButton));
       await waitFor(find.text('9 unit'));
       await signOut();
 
@@ -174,6 +200,7 @@ void main() {
       await waitFor(find.text('Penjualan #21'));
       await tap(find.text('Penjualan #21'));
       expect(find.textContaining('Rp12.000 per unit'), findsOneWidget);
+      expect(find.textContaining('Gudang Utama ·'), findsOneWidget);
 
       const resetPassword = 'Sandi-Admin-Uji-Baru';
       await tap(find.byTooltip('Menu akun'));

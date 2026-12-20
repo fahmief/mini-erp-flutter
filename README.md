@@ -2,7 +2,7 @@
 
 Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Admin, Pengadaan, dan Gudang memakai aplikasi Flutter secara bergantian di satu perangkat Android untuk mengelola pembelian dan persediaan toko.
 
-**Status proyek** · Fitur MVP, Master Data, Login, dan Purchase Order tersedia. Petugas Pengadaan dapat membuat, mengubah, dan menyetujui pesanan multi-item.
+**Status proyek** · Purchase Order, penerimaan barang, stok dan mutasi per gudang, serta penjualan sudah terhubung. PDF PO dan riwayat penerimaan dijadwalkan pada V2-06.
 
 ## Menjalankan aplikasi
 
@@ -24,7 +24,7 @@ flutter run
 
 Jika ada beberapa perangkat Android, pilih satu dengan menambahkan `-d` dan ID dari hasil `flutter devices`. ID perangkat yang sedang menyala bisa berbeda setiap kali emulator dibuka.
 
-Jika aplikasi versi sebelumnya masih aktif lewat `flutter run`, tekan `q` di terminal lalu jalankan aplikasi lagi. Pembukaan aplikasi memigrasikan SQLite ke skema 5. Produk dari skema 1 atau 2 mendapat kategori Umum, satuan Pcs, dan stok minimum 0. Data master, akun, penerimaan, dan penjualan yang sudah tersimpan bisa dibuka setelah masuk.
+Jika aplikasi versi sebelumnya masih aktif lewat `flutter run`, tekan `q` di terminal lalu jalankan aplikasi lagi. Pembukaan aplikasi memigrasikan SQLite ke skema 6. Produk dari skema 1 atau 2 mendapat kategori Umum, satuan Pcs, dan stok minimum 0. Barang masuk dan penjualan versi awal dibawa ke kartu mutasi Gudang Utama dengan ID dan waktu asal.
 
 Saat pertama kali membuka aplikasi dengan database tanpa akun, isi **Buat akun Admin** dengan nama, nama pengguna, dan kata sandi pribadi. Setelah masuk, pilih **Menu akun → Akun pengguna** untuk menambah akun Pengadaan dan Gudang, mengganti peran, atau mereset kata sandi. Pilih **Menu akun → Keluar** untuk berganti akun. [Peran pengguna](docs/v2/prd.md#peran-pengguna)
 
@@ -32,23 +32,25 @@ Sebagai Admin, buka **Produk → Master data** untuk mengelola kategori, pemasok
 
 Masuk sebagai **Pengadaan**, ketuk ikon **Purchase Order** di bilah atas, lalu pilih **Buat PO**. Pilih satu pemasok, tanggal, dan isi jumlah serta harga beli tiap barang. Buka draf yang tersimpan untuk mengubah atau menyetujuinya. Admin dapat membaca semua PO. Gudang dapat membuka PO yang sudah disetujui.
 
-Tambah produk dari tab **Produk**, lalu catat penerimaan di **Stok**. Di tab **Penjualan**, pilih **Tambah ke keranjang**, isi jumlah jual, lalu pilih **Simpan penjualan**. Aplikasi menampilkan nomor transaksi saat berhasil. Buka **Stok** untuk memeriksa jumlah terjual dan sisanya.
+Masuk sebagai **Gudang** dan pilih PO yang disetujui. Tekan **Terima barang**, pilih gudang dan tanggal, lalu cocokkan jumlah fisik setiap barang. Setelah tersimpan, tampil nomor GR dan PO berubah ke **Selesai**.
 
-Buka **Riwayat** dan pilih tanggal. Ketuk nomor penjualan untuk melihat produk, kuantitas, dan harga satuan saat penjualan dicatat.
+Sebagai **Admin**, pilih gudang pada tab **Penjualan**, tambahkan produk ke keranjang, lalu pilih **Simpan penjualan**. Buka **Stok** dan pilih gudang yang sama untuk melihat jumlah masuk, terjual, dan sisa. Ketuk produk untuk membuka kartu mutasinya.
+
+Buka **Riwayat** dan pilih tanggal. Tiap transaksi menunjukkan gudang asal. Ketuk nomor penjualan untuk melihat produk, kuantitas, dan harga satuan saat penjualan dicatat.
 
 Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal. Langkah uji pada emulator ada di [rencana pengujian](docs/pengujian.md).
 
 `flutter build apk --debug` menghasilkan `build/app/outputs/flutter-apk/app-debug.apk`.
 
-## Alur demo MVP
+## Alur demo
 
-Masuk sebagai Admin di emulator uji dan gunakan data fiktif. Untuk mengulang demo pada database yang sudah berisi data, pakai SKU baru dan periksa transaksi untuk produk demo tersebut.
+Gunakan akun dan produk fiktif pada emulator uji. Pada database yang sudah berisi transaksi, buat SKU baru untuk memudahkan pemeriksaan saldo.
 
-1. Tambahkan Kopi Bubuk dengan SKU `KOPI-01` dan harga Rp12.000.
-2. Catat 10 unit barang masuk. Ringkasan menampilkan stok 10 unit.
-3. Jual 3 unit dengan total Rp36.000. Stok menjadi 7 unit dan transaksi tercatat di riwayat.
-4. Coba jual 8 unit. Aplikasi menampilkan pesan stok kurang. Stok tetap 7 unit dan riwayat tetap berisi satu transaksi.
-5. Tutup lalu buka kembali aplikasi. Stok dan riwayat tetap tersedia.
+1. Sebagai Admin, siapkan satu pemasok, Gudang Cadangan, Kopi Bubuk dengan harga jual Rp12.000 dan minimum 8 unit, serta Gula.
+2. Sebagai Pengadaan, buat PO 10 kopi × Rp8.000 dan 5 gula × Rp4.000, lalu setujui. Total PO Rp100.000.
+3. Sebagai Gudang, terima seluruh barang ke Gudang Utama. Periksa 10 kopi dan 5 gula pada Stok. Gudang Cadangan bersisa 0.
+4. Sebagai Admin, jual 3 kopi dengan total Rp36.000 dari Gudang Utama. Stok kopi tersisa 7 dan ditandai karena kurang dari minimum 8. Coba jual 8 kopi dari gudang yang sama atau 1 kopi dari Gudang Cadangan untuk melihat penolakan.
+5. Tutup lalu buka kembali aplikasi. Periksa satu mutasi masuk dan satu mutasi keluar untuk kopi, serta gudang asal pada riwayat penjualan.
 
 ## Dokumen proyek
 

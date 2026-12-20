@@ -7,6 +7,7 @@ import 'package:mini_erp_toko/src/sales.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/account_fixture.dart';
+import 'support/receipt_fixture.dart';
 
 void main() {
   late Database database;
@@ -20,6 +21,7 @@ void main() {
 
   setUp(() async {
     database = await openErpDatabase(databasePath: inMemoryDatabasePath);
+    await seedTestAccount(database);
     repository = SqliteInventoryRepository(
       () async => database,
       permitTestAccount,
@@ -70,20 +72,14 @@ void main() {
     final initial = (await repository.listStock()).single;
     expect(initial.available, 0);
 
-    await repository.receiveStock(productId: initial.product.id, quantity: 10);
+    await receiveTestStock(
+      database,
+      productId: initial.product.id,
+      quantity: 10,
+    );
     final updated = (await repository.listStock()).single;
     expect(updated.received, 10);
     expect(updated.available, 10);
-  });
-
-  test('FR-02 menolak jumlah nol dan tetap mempertahankan stok', () async {
-    await addCoffee();
-    final product = (await repository.listStock()).single.product;
-    await expectLater(
-      repository.receiveStock(productId: product.id, quantity: 0),
-      throwsA(isA<ErpInputException>()),
-    );
-    expect((await repository.listStock()).single.available, 0);
   });
 
   test('UJI-12 menormalkan kunci dan menyimpan perubahan master', () async {
@@ -211,7 +207,7 @@ void main() {
     () async {
       await addCoffee();
       final product = (await repository.listStock()).single.product;
-      await repository.receiveStock(productId: product.id, quantity: 10);
+      await receiveTestStock(database, productId: product.id, quantity: 10);
       final items = [SaleItemInput(productId: product.id, quantity: 3)];
       final sale = await repository.saveSale(items);
       await repository.updateProduct(
@@ -221,10 +217,6 @@ void main() {
         isActive: false,
       );
 
-      await expectLater(
-        repository.receiveStock(productId: product.id, quantity: 2),
-        throwsA(isA<ErpInputException>()),
-      );
       await expectLater(
         repository.saveSale(items),
         throwsA(isA<ErpInputException>()),

@@ -66,7 +66,7 @@ void main() {
     addTearDown(() async {
       if (database.isOpen) await database.close();
     });
-    expect(await database.getVersion(), 5);
+    expect(await database.getVersion(), 6);
     expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
     final accounts = SqliteAccountRepository(() async => database);
     await accounts.signIn(username: 'pengadaan-uji', password: testPassword);

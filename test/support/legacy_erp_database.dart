@@ -1,5 +1,6 @@
 import 'package:mini_erp_toko/src/account_database.dart';
 import 'package:mini_erp_toko/src/master_data_database.dart';
+import 'package:mini_erp_toko/src/purchase_order_database.dart';
 import 'package:sqflite/sqflite.dart';
 
 Future<Database> openLegacyErpDatabase(
@@ -53,6 +54,7 @@ Future<Database> openLegacyErpDatabase(
       ''');
       if (version >= 3) await addMasterDataSchema(database);
       if (version >= 4) await addAccountsSchema(database);
+      if (version >= 5) await addPurchaseOrderSchema(database);
     },
   );
 }

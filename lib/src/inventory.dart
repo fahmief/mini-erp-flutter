@@ -1,4 +1,5 @@
 import 'master_data.dart';
+import 'stock_movement.dart';
 
 class Product {
   const Product({
@@ -36,6 +37,7 @@ class StockBalance {
   final int sold;
 
   int get available => received - sold;
+  bool get belowMinimum => available < product.minimumStock;
 }
 
 class ErpInputException implements Exception {
@@ -45,7 +47,12 @@ class ErpInputException implements Exception {
 }
 
 abstract interface class InventoryRepository {
-  Future<List<StockBalance>> listStock();
+  Future<List<StockBalance>> listStock({int warehouseId = defaultWarehouseId});
+
+  Future<List<StockMovement>> listMovements({
+    required int warehouseId,
+    required int productId,
+  });
 
   Future<void> addProduct({
     required String sku,
@@ -65,6 +72,4 @@ abstract interface class InventoryRepository {
     int? minimumStock,
     bool? isActive,
   });
-
-  Future<void> receiveStock({required int productId, required int quantity});
 }

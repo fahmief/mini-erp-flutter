@@ -100,10 +100,16 @@ class _ProductsPageState extends State<ProductsPage> {
 }
 
 class StockPage extends StatelessWidget {
-  const StockPage({super.key, required this.stock, required this.onRefresh});
+  const StockPage({
+    super.key,
+    required this.stock,
+    required this.onRefresh,
+    this.onShowMovements,
+  });
 
   final List<StockBalance> stock;
   final RefreshCallback onRefresh;
+  final ValueChanged<Product>? onShowMovements;
 
   @override
   Widget build(BuildContext context) {
@@ -123,10 +129,14 @@ class StockPage extends StatelessWidget {
               child: ListTile(
                 isThreeLine: true,
                 title: Text(balance.product.name),
+                onTap: onShowMovements == null
+                    ? null
+                    : () => onShowMovements!(balance.product),
                 subtitle: Text(
                   '${balance.product.sku}'
                   '${balance.product.isActive ? '' : ' · Nonaktif'}'
-                  '\nMasuk ${balance.received} · Terjual ${balance.sold}',
+                  '\nMasuk ${balance.received} · Terjual ${balance.sold}'
+                  '${balance.belowMinimum ? ' · Di bawah minimum' : ''}',
                 ),
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(
@@ -134,13 +144,17 @@ class StockPage extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: colors.primaryContainer,
+                    color: balance.belowMinimum
+                        ? colors.errorContainer
+                        : colors.primaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '${balance.available} unit',
                     style: TextStyle(
-                      color: colors.onPrimaryContainer,
+                      color: balance.belowMinimum
+                          ? colors.onErrorContainer
+                          : colors.onPrimaryContainer,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

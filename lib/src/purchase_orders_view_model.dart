@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 
+import 'goods_receipt.dart';
 import 'purchase_order.dart';
 
 class PurchaseOrdersViewModel extends ChangeNotifier {
-  PurchaseOrdersViewModel(this._repository);
+  PurchaseOrdersViewModel(this._repository, this._receipts);
 
   final PurchaseOrderRepository _repository;
+  final GoodsReceiptRepository? _receipts;
   List<PurchaseOrder> _orders = const [];
   bool _loading = true;
   bool _disposed = false;
@@ -15,6 +17,7 @@ class PurchaseOrdersViewModel extends ChangeNotifier {
   bool get loading => _loading;
   String? get error => _error;
   bool get isEmpty => _orders.isEmpty;
+  bool get canReceive => _receipts != null;
 
   Iterable<PurchaseOrder> filteredOrders(String query, PurchaseStatus? status) {
     final text = query.trim().toLowerCase();
@@ -62,6 +65,18 @@ class PurchaseOrdersViewModel extends ChangeNotifier {
   }
 
   Future<void> approve(PurchaseOrder order) => _repository.approve(order);
+
+  Future<int> receive(
+    PurchaseOrder order,
+    int warehouseId,
+    DateTime date,
+    Map<int, int> quantities,
+  ) => _receipts!.receive(
+    orderId: order.id,
+    warehouseId: warehouseId,
+    date: date,
+    quantities: quantities,
+  );
 
   @override
   void dispose() {

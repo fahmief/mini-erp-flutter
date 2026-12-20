@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_erp_toko/src/erp_database.dart';
 import 'package:mini_erp_toko/src/inventory.dart';
+import 'package:mini_erp_toko/src/master_data.dart';
 import 'package:mini_erp_toko/src/sales.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/account_fixture.dart';
 import 'support/legacy_erp_database.dart';
+import 'support/receipt_fixture.dart';
 
 void main() {
   late Database database;
@@ -21,6 +23,7 @@ void main() {
 
   setUp(() async {
     database = await openErpDatabase(databasePath: inMemoryDatabasePath);
+    await seedTestAccount(database);
     repository = SqliteInventoryRepository(
       () async => database,
       permitTestAccount,
@@ -41,7 +44,7 @@ void main() {
         .singleWhere((row) => row.product.sku == sku)
         .product
         .id;
-    await repository.receiveStock(productId: productId, quantity: quantity);
+    await receiveTestStock(database, productId: productId, quantity: quantity);
     return productId;
   }
 
@@ -53,7 +56,7 @@ void main() {
     'UJI-05 menyimpan dua detail penjualan dan menghitung sisa tiap produk',
     () async {
       final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 6);
-      await repository.receiveStock(productId: coffee, quantity: 4);
+      await receiveTestStock(database, productId: coffee, quantity: 4);
       final sugar = await seedStock('GULA-01', 'Gula', 5000, 8);
 
       final sale = await repository.saveSale([
@@ -136,14 +139,14 @@ void main() {
     },
   );
 
-  test('UJI-08 melakukan rollback jika penulisan detail kedua gagal', () async {
+  test('UJI-08 dan UJI-25 rollback saat mutasi keluar kedua gagal', () async {
     final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 10);
     final sugar = await seedStock('GULA-01', 'Gula', 5000, 2);
     await database.execute('''
-      CREATE TRIGGER fail_second_detail BEFORE INSERT ON sale_items
-      WHEN NEW.product_id = $sugar
+      CREATE TRIGGER fail_second_movement BEFORE INSERT ON stock_movements
+      WHEN NEW.direction = 'OUT' AND NEW.product_id = $sugar
       BEGIN
-        SELECT RAISE(ABORT, 'simulasi kegagalan penyimpanan detail');
+        SELECT RAISE(ABORT, 'simulasi kegagalan penyimpanan mutasi');
       END
     ''');
 
@@ -156,6 +159,10 @@ void main() {
     );
     expect(await database.query('sales'), isEmpty);
     expect(await database.query('sale_items'), isEmpty);
+    expect(
+      await database.query('stock_movements', where: "direction = 'OUT'"),
+      isEmpty,
+    );
     final stock = await stockByProduct();
     expect(stock[coffee]!.available, 10);
     expect(stock[sugar]!.available, 2);
@@ -203,6 +210,7 @@ void main() {
       Future<int> recordAt(DateTime date) async {
         final id = await database.insert('sales', {
           'sold_at': date.millisecondsSinceEpoch,
+          'warehouse_id': defaultWarehouseId,
         });
         await database.insert('sale_items', {
           'sale_id': id,
@@ -291,7 +299,7 @@ void main() {
         permitTestAccount,
       );
       final stock = (await migrated.listStock()).single;
-      expect(await upgraded.getVersion(), 5);
+      expect(await upgraded.getVersion(), 6);
       expect(stock.product.id, 17);
       expect(stock.product.sku, 'BISKUIT-01');
       expect(stock.product.categoryName, 'Umum');
@@ -299,6 +307,12 @@ void main() {
       expect(stock.product.minimumStock, 0);
       expect(stock.product.isActive, isTrue);
       expect(stock.available, 5);
+      final movements = await migrated.listMovements(
+        warehouseId: defaultWarehouseId,
+        productId: stock.product.id,
+      );
+      expect(movements.single.document, 'Barang masuk lama #1');
+      await seedTestAccount(upgraded);
       await migrated.saveSale([
         const SaleItemInput(productId: 17, quantity: 2),
       ]);

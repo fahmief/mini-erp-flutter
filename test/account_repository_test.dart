@@ -2,13 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_erp_toko/src/account_database.dart';
 import 'package:mini_erp_toko/src/accounts.dart';
 import 'package:mini_erp_toko/src/erp_database.dart';
+import 'package:mini_erp_toko/src/goods_receipt_database.dart';
 import 'package:mini_erp_toko/src/inventory.dart';
 import 'package:mini_erp_toko/src/master_data.dart';
 import 'package:mini_erp_toko/src/master_data_database.dart';
+import 'package:mini_erp_toko/src/purchase_order.dart';
+import 'package:mini_erp_toko/src/purchase_order_database.dart';
 import 'package:mini_erp_toko/src/sales.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/account_fixture.dart';
+import 'support/receipt_fixture.dart';
 
 void main() {
   late Database database;
@@ -184,6 +188,26 @@ void main() {
       final sale = [SaleItemInput(productId: productId, quantity: 1)];
 
       await switchTo(procurementUser);
+      final order = await saveTestOrder(
+        SqlitePurchaseOrderRepository(
+          () async => database,
+          accounts.requirePermission,
+        ),
+        supplierId: (await master.listMasterData(
+          MasterDataKind.supplier,
+        )).single.id,
+        items: [PurchaseItemInput(productId, 10, 8000)],
+      );
+      final receipts = SqliteGoodsReceiptRepository(
+        () async => database,
+        accounts.requirePermission,
+      );
+      Future<int> receive() => receipts.receive(
+        orderId: order.id,
+        warehouseId: defaultWarehouseId,
+        date: DateTime.now(),
+        quantities: orderedQuantities(order),
+      );
       expect(
         (await master.listMasterData(MasterDataKind.supplier)).single.code,
         'SUP-01',
@@ -212,16 +236,13 @@ void main() {
         ),
         denied,
       );
-      await expectLater(
-        inventory.receiveStock(productId: productId, quantity: 10),
-        denied,
-      );
+      await expectLater(receive(), denied);
       await expectLater(inventory.saveSale(sale), denied);
       await expectLater(inventory.listSalesForDay(DateTime.now()), denied);
       expect((await inventory.listStock()).single.available, 0);
 
       await switchTo(warehouseUser);
-      await inventory.receiveStock(productId: productId, quantity: 10);
+      await receive();
       await expectLater(inventory.saveSale(sale), denied);
       await expectLater(master.listMasterData(MasterDataKind.supplier), denied);
       await expectLater(
@@ -236,10 +257,7 @@ void main() {
       expect((await inventory.listStock()).single.available, 10);
 
       accounts.signOut();
-      await expectLater(
-        inventory.receiveStock(productId: productId, quantity: 10),
-        denied,
-      );
+      await expectLater(receive(), denied);
       await switchTo(testAdmin.username);
       await inventory.saveSale(sale);
       expect((await inventory.listStock()).single.available, 9);

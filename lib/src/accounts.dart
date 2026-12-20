@@ -12,7 +12,7 @@ enum UserRole {
     ErpPermission.viewPurchaseOrders => true,
     ErpPermission.viewSuppliers => this == admin || this == procurement,
     ErpPermission.managePurchaseOrders => this == procurement,
-    ErpPermission.receiveStock => this == admin || this == warehouse,
+    ErpPermission.receiveStock => this == warehouse,
     ErpPermission.manageAccounts ||
     ErpPermission.manageMasterData ||
     ErpPermission.manageSales => this == admin,

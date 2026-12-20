@@ -39,9 +39,9 @@ Future<void> addMasterDataSchema(Database database) async {
     'normalized_name': defaultProductCategoryName.toLowerCase(),
   });
   await database.insert('warehouses', {
-    'id': 1,
+    'id': defaultWarehouseId,
     'code': 'GDG-UTAMA',
-    'name': 'Gudang Utama',
+    'name': defaultWarehouseName,
   });
 
   await database.execute(
@@ -71,12 +71,11 @@ class SqliteMasterDataRepository implements MasterDataRepository {
   @override
   Future<List<MasterDataRecord>> listMasterData(MasterDataKind kind) async {
     final database = await _open();
-    await _requirePermission(
-      database,
-      kind == MasterDataKind.supplier
-          ? ErpPermission.viewSuppliers
-          : ErpPermission.manageMasterData,
-    );
+    await _requirePermission(database, switch (kind) {
+      MasterDataKind.category => ErpPermission.manageMasterData,
+      MasterDataKind.supplier => ErpPermission.viewSuppliers,
+      MasterDataKind.warehouse => ErpPermission.viewStock,
+    });
     final rows = await database.query(
       _table(kind),
       orderBy: 'name COLLATE NOCASE, id',
@@ -151,6 +150,22 @@ class SqliteMasterDataRepository implements MasterDataRepository {
       rethrow;
     }
   }
+}
+
+Future<String> requireActiveWarehouse(
+  DatabaseExecutor database,
+  int warehouseId,
+) async {
+  final found = await database.query(
+    'warehouses',
+    columns: ['name'],
+    where: 'id = ? AND is_active = 1',
+    whereArgs: [warehouseId],
+  );
+  if (found.isEmpty) {
+    throw const ErpInputException('Pilih gudang yang aktif.');
+  }
+  return found.single['name'] as String;
 }
 
 String _table(MasterDataKind kind) => switch (kind) {
