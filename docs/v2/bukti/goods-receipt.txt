@@ -1,0 +1,17 @@
+Penerimaan PO dan stok per gudang
+Commit aplikasi cb1fd8b
+20 Desember 2026
+
+flutter analyze --no-pub
+No issues found! (ran in 2.5s)
+
+flutter test --no-pub --reporter expanded
+00:43 +32: All tests passed!
+
+flutter test --no-pub -d emulator-5560 --reporter expanded integration_test
+Mini_ERP_Test_API_24 / API 24 / x86_64
+00:00 +0: integration_test/accounts_android_test.dart: UJI-13 pergantian peran dan login setelah upgrade dari SQLite 3
+01:27 +1: integration_test/inventory_android_test.dart: Penjualan dan riwayat tetap tersedia setelah SQLite dibuka ulang
+02:19 +2: integration_test/master_data_android_test.dart: UJI-12 dan UJI-23 Master Data berfungsi setelah upgrade v2
+03:10 +3: integration_test/purchase_order_android_test.dart: UJI-14 dan UJI-15 PO multi-item terkunci setelah persetujuan
+03:35 +4: All tests passed!

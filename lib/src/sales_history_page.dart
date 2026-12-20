@@ -91,10 +91,8 @@ class SalesHistoryPage extends StatelessWidget {
                           key: PageStorageKey('history-sale-${sale.id}'),
                           title: Text('Penjualan #${sale.id}'),
                           subtitle: Text(
-                            localizations.formatTimeOfDay(
-                              TimeOfDay.fromDateTime(sale.soldAt),
-                              alwaysUse24HourFormat: true,
-                            ),
+                            '${sale.warehouseName} · '
+                            '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(sale.soldAt), alwaysUse24HourFormat: true)}',
                           ),
                           children: [
                             for (final item in sale.items)

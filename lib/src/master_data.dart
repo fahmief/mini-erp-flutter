@@ -1,6 +1,8 @@
 const defaultProductCategoryId = 1;
 const defaultProductCategoryName = 'Umum';
 const defaultProductUnit = 'Pcs';
+const defaultWarehouseId = 1;
+const defaultWarehouseName = 'Gudang Utama';
 
 enum MasterDataKind {
   category('Kategori'),

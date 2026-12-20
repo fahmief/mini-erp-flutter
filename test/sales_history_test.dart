@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mini_erp_toko/src/inventory.dart';
+import 'package:mini_erp_toko/src/master_data.dart';
 import 'package:mini_erp_toko/src/sales.dart';
 import 'package:mini_erp_toko/src/sales_history_page.dart';
 import 'package:mini_erp_toko/src/sales_history_view_model.dart';
@@ -114,6 +115,8 @@ class _HistoryStub implements SalesRepository {
   Future<List<Sale>> listSalesForDay(DateTime day) => _load(day);
 
   @override
-  Future<Sale> saveSale(List<SaleItemInput> items) =>
-      throw UnimplementedError();
+  Future<Sale> saveSale(
+    List<SaleItemInput> items, {
+    int warehouseId = defaultWarehouseId,
+  }) => throw UnimplementedError();
 }

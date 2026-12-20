@@ -11,10 +11,12 @@ class SalesPage extends StatefulWidget {
     required this.stock,
     required this.saving,
     required this.onSave,
+    this.ready = true,
   });
 
   final List<StockBalance> stock;
   final bool saving;
+  final bool ready;
   final Future<Sale> Function(List<SaleItemInput>) onSave;
 
   @override
@@ -67,7 +69,7 @@ class _SalesPageState extends State<SalesPage> {
   }
 
   Future<void> _checkout() async {
-    if (_busy || _cart.isEmpty) return;
+    if (_busy || !widget.ready || _cart.isEmpty) return;
     setState(() {
       _submitting = true;
       _error = null;
@@ -128,7 +130,9 @@ class _SalesPageState extends State<SalesPage> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton.icon(
-                    onPressed: _busy || !hasActiveProduct ? null : _openItem,
+                    onPressed: _busy || !widget.ready || !hasActiveProduct
+                        ? null
+                        : _openItem,
                     icon: const Icon(Icons.add_shopping_cart_outlined),
                     label: const Text('Tambah ke keranjang'),
                   ),
@@ -226,7 +230,7 @@ class _SalesPageState extends State<SalesPage> {
                 ),
                 const SizedBox(height: 8),
                 FilledButton.icon(
-                  onPressed: _busy ? null : _checkout,
+                  onPressed: _busy || !widget.ready ? null : _checkout,
                   icon: const Icon(Icons.check),
                   label: Text(_busy ? 'Menyimpan…' : 'Simpan penjualan'),
                 ),

@@ -142,3 +142,11 @@ Skema 5 menambahkan tabel pesanan dan detail. Nomor `PO-000001` dibentuk dari ID
 Pengadaan dapat mengubah dan menyetujui draf. Admin memiliki akses baca seluruh pesanan, sedangkan Gudang dapat membuka pesanan berstatus `APPROVED`. Daftar dapat dicari menurut nomor atau pemasok dan difilter menurut status yang tersedia bagi peran tersebut.
 
 Simpan draf dan setujui PO memeriksa peran, status, serta revisi dokumen dalam transaksi SQLite yang sama dengan penulisan. Persetujuan memvalidasi ulang pemasok dan produk, lalu menyimpan kode, nama, kontak pemasok, SKU, nama barang, dan satuan pada dokumen. Jumlah dan harga beli berasal dari draf yang disimpan. Penerimaan barang pada tahap berikutnya akan memakai detail yang sudah dikunci.
+
+## Implementasi penerimaan dan persediaan
+
+Skema 6 memindahkan penjualan lama ke Gudang Utama dan membuat mutasi dari detail penjualan serta barang masuk lama. ID, waktu, harga penjualan, dan sumber mutasi tetap dapat ditelusuri. Skema baru menjaga gudang sebagai referensi wajib pada header penjualan dan mengisi akun pada penjualan baru.
+
+Gudang menerima PO yang disetujui dengan jumlah fisik yang cocok di seluruh baris. Satu transaksi menyimpan GR, detail, mutasi masuk dan perubahan status ke `COMPLETED`. Batasan unik pada referensi PO menolak penerimaan ganda. Detail GR merujuk identitas barang yang dikunci saat persetujuan PO.
+
+Ringkasan dan checkout membaca `stock_movements` melalui proyeksi saldo yang sama. Kartu mutasi menampilkan transaksi masuk dan keluar untuk produk di satu gudang, termasuk dokumen barang masuk sebelum skema 6. Gudang nonaktif masih dapat diperiksa dari tab Stok. Penjualan dan GR baru memerlukan gudang aktif.

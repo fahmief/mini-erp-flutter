@@ -8,6 +8,7 @@ import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
 import '../test/support/account_fixture.dart';
+import '../test/support/receipt_fixture.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -30,17 +31,16 @@ void main() {
         () async => database,
         accounts.requirePermission,
       );
-      await tester.pumpWidget(
-        MiniErpApp(
-          repository: repository,
-          salesRepository: repository,
-          masterDataRepository: SqliteMasterDataRepository(
-            () async => database,
-            accounts.requirePermission,
-          ),
-          accountRepository: accounts,
+      Widget buildApp() => MiniErpApp(
+        repository: repository,
+        salesRepository: repository,
+        masterDataRepository: SqliteMasterDataRepository(
+          () async => database,
+          accounts.requirePermission,
         ),
+        accountRepository: accounts,
       );
+      await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tambah produk'));
       await tester.pumpAndSettle();
@@ -84,14 +84,15 @@ void main() {
       await selectTab('Stok');
       expect(find.text('0 unit'), findsOneWidget);
 
-      await tester.tap(find.text('Barang masuk'));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('receipt-quantity')),
-        '10',
+      await receiveTestStock(
+        database,
+        productId: (await repository.listStock()).single.product.id,
+        quantity: 10,
       );
-      await tester.tap(find.text('Simpan'));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
+      await selectTab('Stok');
       expect(find.text('10 unit'), findsOneWidget);
 
       await selectTab('Penjualan');
@@ -104,6 +105,13 @@ void main() {
       await selectTab('Stok');
       expect(find.text('7 unit'), findsOneWidget);
       expect(find.textContaining('Masuk 10 · Terjual 3'), findsOneWidget);
+      await tester.tap(find.text('Kopi Bubuk'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kartu mutasi'), findsOneWidget);
+      expect(find.text('Masuk 10'), findsOneWidget);
+      expect(find.text('Keluar 3'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
       await selectTab('Penjualan');
       await addSaleQuantity('8');

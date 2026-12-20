@@ -12,6 +12,16 @@ const testAdmin = LocalAccount(
 
 const testPassword = 'Sandi-Fiktif-2026';
 
+Future<void> seedTestAccount(Database database) async {
+  await database.insert('users', {
+    'id': testAdmin.id,
+    'username': testAdmin.username,
+    'name': testAdmin.name,
+    'role': testAdmin.role.name,
+    'password_digest': 'akun-fixture-tanpa-login',
+  });
+}
+
 Future<LocalAccount> permitTestAccount(
   DatabaseExecutor database,
   ErpPermission permission,

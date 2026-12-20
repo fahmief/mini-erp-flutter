@@ -2,9 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mini_erp_toko/main.dart';
 import 'package:mini_erp_toko/src/accounts.dart';
+import 'package:mini_erp_toko/src/goods_receipt_dialog.dart';
 import 'package:mini_erp_toko/src/inventory.dart';
 import 'package:mini_erp_toko/src/master_data.dart';
+import 'package:mini_erp_toko/src/purchase_order.dart';
 import 'package:mini_erp_toko/src/sales.dart';
+import 'package:mini_erp_toko/src/stock_movement.dart';
 
 import 'support/account_fixture.dart';
 
@@ -37,49 +40,59 @@ void main() {
     expect(find.text('Produk yang cocok tidak ditemukan.'), findsOneWidget);
   });
 
-  testWidgets('UJI-03 form menolak jumlah masuk yang tidak valid', (
+  testWidgets('UJI-03 dan UJI-16 form menolak jumlah fisik yang berbeda', (
     tester,
   ) async {
-    final repository = _InventoryStub();
+    final receipts = <Map<int, int>>[];
+    final order = PurchaseOrder(
+      id: 1,
+      supplier: const MasterDataRecord(id: 1, name: 'Pemasok Uji'),
+      date: DateTime(2026, 12, 1),
+      status: PurchaseStatus.approved,
+      revision: 1,
+      createdBy: 1,
+      approvedBy: 1,
+      approvedAt: DateTime(2026, 12, 1),
+      lines: const [
+        PurchaseLine(1, (
+          id: 1,
+          sku: 'KOPI-01',
+          name: 'Kopi Bubuk',
+          unit: 'Pcs',
+        ), PurchaseItemInput(1, 10, 8000)),
+      ],
+    );
     await tester.pumpWidget(
-      MiniErpApp(
-        repository: repository,
-        salesRepository: repository,
-        masterDataRepository: repository,
-        accountRepository: _TestAccountRepository(),
+      MaterialApp(
+        home: Scaffold(
+          body: GoodsReceiptDialog(
+            order: order,
+            warehouses: const [
+              MasterDataRecord(id: 1, name: defaultWarehouseName),
+            ],
+            onSave: (warehouseId, date, physical) async =>
+                receipts.add(physical),
+          ),
+        ),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Stok'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Barang masuk'));
-    await tester.pumpAndSettle();
-
-    final quantity = find.byKey(const ValueKey('receipt-quantity'));
-    for (final invalid in ['0', '-1', 'teks']) {
+    final quantity = find.byKey(const ValueKey('gr-quantity-KOPI-01'));
+    for (final invalid in ['0', '-1', 'teks', '9', '11']) {
       await tester.enterText(quantity, invalid);
-      await tester.tap(find.text('Simpan'));
+      await tester.tap(find.text('Simpan penerimaan'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Jumlah harus berupa bilangan bulat positif.'),
-        findsOneWidget,
-      );
+      expect(find.text('Masukkan tepat 10 Pcs.'), findsOneWidget);
     }
-    expect(repository.stockWrites, 0);
+    expect(receipts, isEmpty);
   });
 }
 
 class _InventoryStub
     implements InventoryRepository, SalesRepository, MasterDataRepository {
-  int stockWrites = 0;
-
   @override
-  Future<List<StockBalance>> listStock() async => const [
+  Future<List<StockBalance>> listStock({
+    int warehouseId = defaultWarehouseId,
+  }) async => const [
     StockBalance(
       product: Product(
         id: 1,
@@ -92,12 +105,10 @@ class _InventoryStub
   ];
 
   @override
-  Future<void> receiveStock({
+  Future<List<StockMovement>> listMovements({
+    required int warehouseId,
     required int productId,
-    required int quantity,
-  }) async {
-    stockWrites++;
-  }
+  }) async => const [];
 
   @override
   Future<void> addProduct({
@@ -121,8 +132,10 @@ class _InventoryStub
   }) => throw UnimplementedError();
 
   @override
-  Future<Sale> saveSale(List<SaleItemInput> items) =>
-      throw UnimplementedError();
+  Future<Sale> saveSale(
+    List<SaleItemInput> items, {
+    int warehouseId = defaultWarehouseId,
+  }) => throw UnimplementedError();
 
   @override
   Future<List<Sale>> listSalesForDay(DateTime day) async => const [];

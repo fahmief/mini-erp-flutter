@@ -149,67 +149,6 @@ class _ProductDialogState extends State<ProductDialog> {
   }
 }
 
-class ReceiptDialog extends StatefulWidget {
-  const ReceiptDialog({super.key, required this.model, required this.products});
-
-  final InventoryViewModel model;
-  final List<Product> products;
-
-  @override
-  State<ReceiptDialog> createState() => _ReceiptDialogState();
-}
-
-class _ReceiptDialogState extends State<ReceiptDialog> {
-  final _quantity = TextEditingController();
-  late int? _productId = widget.products.length == 1
-      ? widget.products.single.id
-      : null;
-
-  @override
-  void dispose() {
-    _quantity.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SaveDialog(
-      title: 'Barang masuk',
-      onSave: () => widget.model.receiveStock(
-        productId: _productId!,
-        quantity: int.parse(_quantity.text.trim()),
-      ),
-      fields: [
-        DropdownButtonFormField<int>(
-          key: const ValueKey('receipt-product'),
-          initialValue: _productId,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Produk'),
-          items: [
-            for (final product in widget.products)
-              DropdownMenuItem(
-                value: product.id,
-                child: Text(
-                  '${product.name} (${product.sku})',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-          ],
-          onChanged: (id) => setState(() => _productId = id),
-          validator: (id) => id == null ? 'Pilih produk.' : null,
-        ),
-        TextFormField(
-          key: const ValueKey('receipt-quantity'),
-          controller: _quantity,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Jumlah masuk'),
-          validator: (value) => positiveIntegerError(value, 'Jumlah'),
-        ),
-      ],
-    );
-  }
-}
-
 class SaveDialog extends StatefulWidget {
   const SaveDialog({
     super.key,

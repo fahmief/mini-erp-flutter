@@ -3,18 +3,21 @@ import 'package:sqflite/sqflite.dart';
 
 import 'account_database.dart';
 import 'accounts.dart';
+import 'goods_receipt.dart';
+import 'goods_receipt_database.dart';
 import 'inventory.dart';
 import 'master_data.dart';
 import 'master_data_database.dart';
 import 'purchase_order_database.dart';
 import 'sales.dart';
+import 'stock_movement.dart';
 
 Future<Database> openErpDatabase({String? databasePath}) async {
   final filename =
       databasePath ?? path.join(await getDatabasesPath(), 'mini_erp.db');
   return openDatabase(
     filename,
-    version: 5,
+    version: 6,
     onConfigure: (database) => database.execute('PRAGMA foreign_keys = ON'),
     onCreate: (database, _) async {
       await database.execute('''
@@ -40,12 +43,14 @@ Future<Database> openErpDatabase({String? databasePath}) async {
       await addMasterDataSchema(database);
       await addAccountsSchema(database);
       await addPurchaseOrderSchema(database);
+      await addWarehouseInventorySchema(database);
     },
     onUpgrade: (database, oldVersion, _) async {
       if (oldVersion < 2) await _createSalesTables(database);
       if (oldVersion < 3) await addMasterDataSchema(database);
       if (oldVersion < 4) await addAccountsSchema(database);
       if (oldVersion < 5) await addPurchaseOrderSchema(database);
+      if (oldVersion < 6) await addWarehouseInventorySchema(database);
     },
   );
 }
@@ -91,37 +96,79 @@ class SqliteInventoryRepository
   }
 
   @override
-  Future<List<StockBalance>> listStock() async {
+  Future<List<StockBalance>> listStock({
+    int warehouseId = defaultWarehouseId,
+  }) async {
     final database = await _database();
     await _requirePermission(database, ErpPermission.viewStock);
-    return _readStock(database);
+    return _readStock(database, warehouseId);
   }
 
-  Future<List<StockBalance>> _readStock(DatabaseExecutor database) async {
-    final rows = await database.rawQuery('''
+  Future<List<StockBalance>> _readStock(
+    DatabaseExecutor database,
+    int warehouseId,
+  ) async {
+    final rows = await database.rawQuery(
+      '''
       SELECT $_productColumns,
-             COALESCE(r.received, 0) AS received,
-             COALESCE(s.sold, 0) AS sold
+             COALESCE(m.received, 0) AS received,
+             COALESCE(m.sold, 0) AS sold
       FROM products p
       LEFT JOIN categories c ON c.id = p.category_id
       LEFT JOIN (
-        SELECT product_id, SUM(quantity) AS received
-        FROM stock_receipts
+        SELECT product_id,
+               SUM(CASE WHEN direction = 'IN' THEN quantity ELSE 0 END) AS received,
+               SUM(CASE WHEN direction = 'OUT' THEN quantity ELSE 0 END) AS sold
+        FROM stock_movements
+        WHERE warehouse_id = ?
         GROUP BY product_id
-      ) r ON r.product_id = p.id
-      LEFT JOIN (
-        SELECT product_id, SUM(quantity) AS sold
-        FROM sale_items
-        GROUP BY product_id
-      ) s ON s.product_id = p.id
+      ) m ON m.product_id = p.id
       ORDER BY p.name COLLATE NOCASE, p.sku
-    ''');
+    ''',
+      [warehouseId],
+    );
     return [
       for (final row in rows)
         StockBalance(
           product: _productFromRow(row),
           received: row['received'] as int,
           sold: row['sold'] as int,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<StockMovement>> listMovements({
+    required int warehouseId,
+    required int productId,
+  }) async {
+    final database = await _database();
+    await _requirePermission(database, ErpPermission.viewStock);
+    final rows = await database.rawQuery(
+      '''
+      SELECT m.occurred_at, m.direction, m.quantity, m.legacy_receipt_id,
+             g.goods_receipt_id, i.sale_id
+      FROM stock_movements m
+      LEFT JOIN goods_receipt_items g ON g.id = m.goods_receipt_item_id
+      LEFT JOIN sale_items i ON i.id = m.sale_item_id
+      WHERE m.warehouse_id = ? AND m.product_id = ?
+      ORDER BY m.occurred_at DESC, m.id DESC
+    ''',
+      [warehouseId, productId],
+    );
+    return [
+      for (final row in rows)
+        StockMovement(
+          date: DateTime.fromMillisecondsSinceEpoch(row['occurred_at'] as int),
+          direction: row['direction'] == 'IN'
+              ? StockMovementDirection.inbound
+              : StockMovementDirection.outbound,
+          quantity: row['quantity'] as int,
+          document: switch (row) {
+            {'goods_receipt_id': final int id} => goodsReceiptNumber(id),
+            {'sale_id': final int id} => 'Penjualan #$id',
+            _ => "Barang masuk lama #${row['legacy_receipt_id']}",
+          },
         ),
     ];
   }
@@ -215,39 +262,10 @@ class SqliteInventoryRepository
   }
 
   @override
-  Future<void> receiveStock({
-    required int productId,
-    required int quantity,
+  Future<Sale> saveSale(
+    List<SaleItemInput> items, {
+    int warehouseId = defaultWarehouseId,
   }) async {
-    if (quantity <= 0) {
-      throw const ErpInputException('Jumlah masuk harus lebih dari nol.');
-    }
-    final database = await _database();
-    await database.transaction((transaction) async {
-      await _requirePermission(transaction, ErpPermission.receiveStock);
-      final product = await transaction.query(
-        'products',
-        columns: ['name', 'is_active'],
-        where: 'id = ?',
-        whereArgs: [productId],
-        limit: 1,
-      );
-      if (product.isEmpty) {
-        throw const ErpInputException('Produk tidak ditemukan.');
-      }
-      if (product.single['is_active'] != 1) {
-        throw ErpInputException('Produk ${product.single['name']} nonaktif.');
-      }
-      await transaction.insert('stock_receipts', {
-        'product_id': productId,
-        'quantity': quantity,
-        'received_at': DateTime.now().millisecondsSinceEpoch,
-      });
-    });
-  }
-
-  @override
-  Future<Sale> saveSale(List<SaleItemInput> items) async {
     if (items.isEmpty) {
       throw const ErpInputException('Tambahkan produk ke keranjang.');
     }
@@ -266,9 +284,16 @@ class SqliteInventoryRepository
 
     final database = await _database();
     return database.transaction((transaction) async {
-      await _requirePermission(transaction, ErpPermission.manageSales);
+      final actor = await _requirePermission(
+        transaction,
+        ErpPermission.manageSales,
+      );
+      final warehouseName = await requireActiveWarehouse(
+        transaction,
+        warehouseId,
+      );
       final stockByProduct = {
-        for (final balance in await _readStock(transaction))
+        for (final balance in await _readStock(transaction, warehouseId))
           balance.product.id: balance,
       };
       final saleItems = <SaleItem>[];
@@ -297,16 +322,32 @@ class SqliteInventoryRepository
       final soldAt = DateTime.now();
       final saleId = await transaction.insert('sales', {
         'sold_at': soldAt.millisecondsSinceEpoch,
+        'warehouse_id': warehouseId,
+        'sold_by': actor.id,
       });
       for (final item in saleItems) {
-        await transaction.insert('sale_items', {
+        final detailId = await transaction.insert('sale_items', {
           'sale_id': saleId,
           'product_id': item.productId,
           'quantity': item.quantity,
           'unit_price': item.unitPrice,
         });
+        await transaction.insert('stock_movements', {
+          'product_id': item.productId,
+          'warehouse_id': warehouseId,
+          'direction': StockMovementDirection.outbound.code,
+          'quantity': item.quantity,
+          'occurred_at': soldAt.millisecondsSinceEpoch,
+          'sale_item_id': detailId,
+        });
       }
-      return Sale(id: saleId, soldAt: soldAt, items: saleItems);
+      return Sale(
+        id: saleId,
+        soldAt: soldAt,
+        items: saleItems,
+        warehouseId: warehouseId,
+        warehouseName: warehouseName,
+      );
     });
   }
 
@@ -318,9 +359,11 @@ class SqliteInventoryRepository
     await _requirePermission(database, ErpPermission.manageSales);
     final rows = await database.rawQuery(
       '''
-      SELECT s.id AS sale_id, s.sold_at, $_productColumns,
+      SELECT s.id AS sale_id, s.sold_at, s.warehouse_id,
+             w.name AS warehouse_name, $_productColumns,
              i.quantity, i.unit_price
       FROM sales s
+      JOIN warehouses w ON w.id = s.warehouse_id
       JOIN sale_items i ON i.sale_id = s.id
       JOIN products p ON p.id = i.product_id
       LEFT JOIN categories c ON c.id = p.category_id
@@ -330,12 +373,23 @@ class SqliteInventoryRepository
       [start.millisecondsSinceEpoch, end.millisecondsSinceEpoch],
     );
 
-    final sales = <int, ({DateTime soldAt, List<SaleItem> items})>{};
+    final sales =
+        <
+          int,
+          ({
+            DateTime soldAt,
+            int warehouseId,
+            String warehouseName,
+            List<SaleItem> items,
+          })
+        >{};
     for (final row in rows) {
       final sale = sales.putIfAbsent(
         row['sale_id'] as int,
         () => (
           soldAt: DateTime.fromMillisecondsSinceEpoch(row['sold_at'] as int),
+          warehouseId: row['warehouse_id'] as int,
+          warehouseName: row['warehouse_name'] as String,
           items: <SaleItem>[],
         ),
       );
@@ -352,6 +406,8 @@ class SqliteInventoryRepository
         Sale(
           id: entry.key,
           soldAt: entry.value.soldAt,
+          warehouseId: entry.value.warehouseId,
+          warehouseName: entry.value.warehouseName,
           items: entry.value.items,
         ),
     ];

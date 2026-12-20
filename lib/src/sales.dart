@@ -1,4 +1,5 @@
 import 'inventory.dart';
+import 'master_data.dart';
 
 class SaleItemInput {
   const SaleItemInput({required this.productId, required this.quantity});
@@ -23,12 +24,19 @@ class SaleItem {
 }
 
 class Sale {
-  Sale({required this.id, required this.soldAt, required List<SaleItem> items})
-    : items = List.unmodifiable(items);
+  Sale({
+    required this.id,
+    required this.soldAt,
+    required List<SaleItem> items,
+    this.warehouseId = defaultWarehouseId,
+    this.warehouseName = defaultWarehouseName,
+  }) : items = List.unmodifiable(items);
 
   final int id;
   final DateTime soldAt;
   final List<SaleItem> items;
+  final int warehouseId;
+  final String warehouseName;
 
   BigInt get total => totalSaleItems(items);
 }
@@ -38,7 +46,10 @@ BigInt totalSaleItems(Iterable<SaleItem> items) {
 }
 
 abstract interface class SalesRepository {
-  Future<Sale> saveSale(List<SaleItemInput> items);
+  Future<Sale> saveSale(
+    List<SaleItemInput> items, {
+    int warehouseId = defaultWarehouseId,
+  });
 
   Future<List<Sale>> listSalesForDay(DateTime day);
 }

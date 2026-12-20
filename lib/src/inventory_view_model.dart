@@ -3,19 +3,24 @@ import 'package:flutter/foundation.dart';
 import 'inventory.dart';
 import 'master_data.dart';
 import 'sales.dart';
+import 'stock_movement.dart';
 
 class InventoryViewModel extends ChangeNotifier {
   InventoryViewModel(
     this._repository,
     this._salesRepository,
-    this._masterDataRepository,
-  );
+    this._masterDataRepository, {
+    required this.canEditProducts,
+  });
 
   final InventoryRepository _repository;
   final SalesRepository _salesRepository;
-  final MasterDataRepository? _masterDataRepository;
+  final MasterDataRepository _masterDataRepository;
+  final bool canEditProducts;
   List<StockBalance> _stock = const [];
   List<MasterDataRecord> _categories = const [];
+  List<MasterDataRecord> _warehouses = const [];
+  int _warehouseId = defaultWarehouseId;
   bool _loading = false;
   bool _saving = false;
   bool _disposed = false;
@@ -24,6 +29,8 @@ class InventoryViewModel extends ChangeNotifier {
 
   List<StockBalance> get stock => _stock;
   List<MasterDataRecord> get categories => _categories;
+  List<MasterDataRecord> get warehouses => _warehouses;
+  int get warehouseId => _warehouseId;
   bool get loading => _loading;
   bool get saving => _saving;
   String? get loadError => _loadError;
@@ -34,15 +41,17 @@ class InventoryViewModel extends ChangeNotifier {
     _loadError = null;
     _notify();
     try {
-      final stock = await _repository.listStock();
-      final categories =
-          await _masterDataRepository?.listMasterData(
-            MasterDataKind.category,
-          ) ??
-          const <MasterDataRecord>[];
+      final stock = await _repository.listStock(warehouseId: _warehouseId);
+      final warehouses = await _masterDataRepository.listMasterData(
+        MasterDataKind.warehouse,
+      );
+      final categories = canEditProducts
+          ? await _masterDataRepository.listMasterData(MasterDataKind.category)
+          : const <MasterDataRecord>[];
       if (request == _request) {
         _stock = List.unmodifiable(stock);
         _categories = List.unmodifiable(categories);
+        _warehouses = List.unmodifiable(warehouses);
       }
     } catch (_) {
       if (request == _request) _loadError = 'Data persediaan gagal dimuat.';
@@ -53,6 +62,18 @@ class InventoryViewModel extends ChangeNotifier {
       }
     }
   }
+
+  Future<void> selectWarehouse(int id) async {
+    if (_saving || _warehouseId == id) return;
+    _warehouseId = id;
+    await refresh();
+  }
+
+  Future<List<StockMovement>> loadMovements({
+    required int warehouseId,
+    required int productId,
+  }) =>
+      _repository.listMovements(warehouseId: warehouseId, productId: productId);
 
   Future<void> saveProduct({
     Product? original,
@@ -87,14 +108,11 @@ class InventoryViewModel extends ChangeNotifier {
     });
   }
 
-  Future<void> receiveStock({required int productId, required int quantity}) {
-    return _save(
-      () => _repository.receiveStock(productId: productId, quantity: quantity),
-    );
-  }
-
   Future<Sale> saveSale(List<SaleItemInput> items) {
-    return _save(() => _salesRepository.saveSale(items));
+    final warehouse = _warehouseId;
+    return _save(
+      () => _salesRepository.saveSale(items, warehouseId: warehouse),
+    );
   }
 
   Future<T> _save<T>(Future<T> Function() save) async {

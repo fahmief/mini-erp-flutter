@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'goods_receipt.dart';
+import 'goods_receipt_dialog.dart';
 import 'inventory_forms.dart';
 import 'inventory_pages.dart';
+import 'master_data.dart';
 import 'purchase_order.dart';
 import 'purchase_order_editor.dart';
 import 'purchase_orders_view_model.dart';
@@ -14,11 +17,15 @@ class PurchaseOrdersPage extends StatefulWidget {
     required this.repository,
     required this.canEdit,
     required this.approvedOnly,
+    this.receipts,
+    this.warehouses = const [],
   });
 
   final PurchaseOrderRepository repository;
   final bool canEdit;
   final bool approvedOnly;
+  final GoodsReceiptRepository? receipts;
+  final List<MasterDataRecord> warehouses;
 
   @override
   State<PurchaseOrdersPage> createState() => _PurchaseOrdersPageState();
@@ -32,7 +39,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
   @override
   void initState() {
     super.initState();
-    _model = PurchaseOrdersViewModel(widget.repository);
+    _model = PurchaseOrdersViewModel(widget.repository, widget.receipts);
     unawaited(_model.loadOrders());
   }
 
@@ -83,8 +90,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                           children: [
                             for (final status in [
                               null,
-                              PurchaseStatus.draft,
-                              PurchaseStatus.approved,
+                              ...PurchaseStatus.values,
                             ])
                               ChoiceChip(
                                 label: Text(status?.label ?? 'Semua'),
@@ -140,6 +146,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                                   order: order,
                                   model: _model,
                                   canEdit: widget.canEdit,
+                                  warehouses: widget.warehouses,
                                 ),
                               ),
                             ),
@@ -161,11 +168,39 @@ class _PurchaseOrderDetail extends StatelessWidget {
     required this.order,
     required this.model,
     required this.canEdit,
+    required this.warehouses,
   });
 
   final PurchaseOrder order;
   final PurchaseOrdersViewModel model;
   final bool canEdit;
+  final List<MasterDataRecord> warehouses;
+
+  Future<void> _receive(BuildContext context) async {
+    int? receiptId;
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => GoodsReceiptDialog(
+        order: order,
+        warehouses: warehouses,
+        onSave: (warehouseId, date, quantities) async {
+          receiptId = await model.receive(order, warehouseId, date, quantities);
+        },
+      ),
+    );
+    if (!context.mounted || saved != true) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            '${goodsReceiptNumber(receiptId!)} tersimpan. PO selesai.',
+          ),
+        ),
+      );
+    Navigator.of(context).pop(true);
+  }
 
   Future<void> _approve(BuildContext context) async {
     final saved = await showDialog<bool>(
@@ -250,6 +285,15 @@ class _PurchaseOrderDetail extends StatelessWidget {
                     ],
                   ),
                 ],
+                if (model.canReceive && order.status == PurchaseStatus.approved)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 20),
+                    child: FilledButton.icon(
+                      onPressed: () => _receive(context),
+                      icon: const Icon(Icons.move_to_inbox_outlined),
+                      label: const Text('Terima barang'),
+                    ),
+                  ),
               ],
             ),
           ),
