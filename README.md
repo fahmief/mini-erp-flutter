@@ -2,7 +2,7 @@
 
 Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Admin, Pengadaan, dan Gudang memakai aplikasi Flutter secara bergantian di satu perangkat Android untuk mengelola pembelian dan persediaan toko.
 
-**Status proyek** · Purchase Order, penerimaan barang, stok dan mutasi per gudang, serta penjualan sudah terhubung. PDF PO dan riwayat penerimaan dijadwalkan pada V2-06.
+**Status proyek** · Lite-ERP versi 2 memiliki alur Purchase Order, penerimaan barang, stok dan mutasi per gudang, penjualan, PDF PO, serta riwayat penerimaan dan penjualan.
 
 ## Menjalankan aplikasi
 
@@ -32,11 +32,15 @@ Sebagai Admin, buka **Produk → Master data** untuk mengelola kategori, pemasok
 
 Masuk sebagai **Pengadaan**, ketuk ikon **Purchase Order** di bilah atas, lalu pilih **Buat PO**. Pilih satu pemasok, tanggal, dan isi jumlah serta harga beli tiap barang. Buka draf yang tersimpan untuk mengubah atau menyetujuinya. Admin dapat membaca semua PO. Gudang dapat membuka PO yang sudah disetujui.
 
+Sebagai **Admin** atau **Pengadaan**, buka PO yang disetujui atau selesai, lalu pilih **Buka PDF PO**. Gunakan ikon cetak untuk membuka menu Android dan memilih **Simpan sebagai PDF**.
+
 Masuk sebagai **Gudang** dan pilih PO yang disetujui. Tekan **Terima barang**, pilih gudang dan tanggal, lalu cocokkan jumlah fisik setiap barang. Setelah tersimpan, tampil nomor GR dan PO berubah ke **Selesai**.
 
 Sebagai **Admin**, pilih gudang pada tab **Penjualan**, tambahkan produk ke keranjang, lalu pilih **Simpan penjualan**. Buka **Stok** dan pilih gudang yang sama untuk melihat jumlah masuk, terjual, dan sisa. Ketuk produk untuk membuka kartu mutasinya.
 
 Buka **Riwayat** dan pilih tanggal. Tiap transaksi menunjukkan gudang asal. Ketuk nomor penjualan untuk melihat produk, kuantitas, dan harga satuan saat penjualan dicatat.
+
+Admin dan Gudang dapat membuka **Riwayat penerimaan** dari ikon laporan di bilah atas. Gunakan rentang tanggal dan filter gudang untuk menemukan GR dan rincian barang yang diterima dari PO.
 
 Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal. Langkah uji pada emulator ada di [rencana pengujian](docs/pengujian.md).
 
@@ -47,10 +51,10 @@ Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal.
 Gunakan akun dan produk fiktif pada emulator uji. Pada database yang sudah berisi transaksi, buat SKU baru untuk memudahkan pemeriksaan saldo.
 
 1. Sebagai Admin, siapkan satu pemasok, Gudang Cadangan, Kopi Bubuk dengan harga jual Rp12.000 dan minimum 8 unit, serta Gula.
-2. Sebagai Pengadaan, buat PO 10 kopi × Rp8.000 dan 5 gula × Rp4.000, lalu setujui. Total PO Rp100.000.
+2. Sebagai Pengadaan, buat PO 10 kopi × Rp8.000 dan 5 gula × Rp4.000, lalu setujui. Buka PDF dan periksa total Rp100.000.
 3. Sebagai Gudang, terima seluruh barang ke Gudang Utama. Periksa 10 kopi dan 5 gula pada Stok. Gudang Cadangan bersisa 0.
 4. Sebagai Admin, jual 3 kopi dengan total Rp36.000 dari Gudang Utama. Stok kopi tersisa 7 dan ditandai karena kurang dari minimum 8. Coba jual 8 kopi dari gudang yang sama atau 1 kopi dari Gudang Cadangan untuk melihat penolakan.
-5. Tutup lalu buka kembali aplikasi. Periksa satu mutasi masuk dan satu mutasi keluar untuk kopi, serta gudang asal pada riwayat penjualan.
+5. Tutup lalu buka kembali aplikasi. Periksa satu mutasi masuk dan satu mutasi keluar untuk kopi, gudang asal penjualan, dan rincian GR pada riwayat penerimaan.
 
 ## Dokumen proyek
 
@@ -61,6 +65,7 @@ Gunakan akun dan produk fiktif pada emulator uji. Pada database yang sudah beris
 | [Rencana pengujian](docs/pengujian.md) | Function Point MVP, pemeriksaan Understand 2.6, dan skenario uji Flutter |
 | [Evaluasi dan demo](docs/evaluasi.md) | Hasil uji akhir, bukti Android, dan versi APK demo |
 | [Lite-ERP versi 2](docs/v2/prd.md) | Master Data serta rancangan pengadaan, penerimaan, peran, penjualan, dan stok per gudang |
+| [Evaluasi Pertemuan 14 versi akhir](docs/v2/evaluasi.md) | Function Point V2, hasil tes, pemeriksaan Understand, dan skenario demo pengumpulan |
 | [Roadmap dan alur GitHub](docs/roadmap.md) | Milestone, backlog issue, dan cara mencatat progres |
 | [Panduan agen](AGENTS.md) | Rujukan kerja untuk coding agent di repo |
 

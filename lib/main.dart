@@ -9,6 +9,7 @@ import 'src/accounts_page.dart';
 import 'src/erp_database.dart';
 import 'src/goods_receipt.dart';
 import 'src/goods_receipt_database.dart';
+import 'src/goods_receipt_history_page.dart';
 import 'src/inventory.dart';
 import 'src/inventory_forms.dart';
 import 'src/inventory_pages.dart';
@@ -211,6 +212,7 @@ class _InventoryHomeState extends State<_InventoryHome> {
           repository: repository,
           canEdit: _role.allows(ErpPermission.managePurchaseOrders),
           approvedOnly: _role == UserRole.warehouse,
+          canOpenPdf: _role.allows(ErpPermission.viewPurchaseOrderPdf),
           receipts: _role.allows(ErpPermission.receiveStock)
               ? widget.goodsReceiptRepository
               : null,
@@ -219,6 +221,17 @@ class _InventoryHomeState extends State<_InventoryHome> {
       ),
     );
     if (mounted) await _model.refresh();
+  }
+
+  void _openReceiptHistory(GoodsReceiptRepository repository) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => GoodsReceiptHistoryPage(
+          repository: repository,
+          warehouses: _model.warehouses,
+        ),
+      ),
+    );
   }
 
   void _openMovements(Product product) {
@@ -271,6 +284,16 @@ class _InventoryHomeState extends State<_InventoryHome> {
                   onPressed: _model.loading
                       ? null
                       : () => _openOrders(repository),
+                ),
+              if (_role.allows(ErpPermission.viewGoodsReceipts) &&
+                  widget.goodsReceiptRepository != null)
+                IconButton(
+                  tooltip: 'Riwayat penerimaan',
+                  icon: const Icon(Icons.fact_check_outlined),
+                  onPressed: _model.loading
+                      ? null
+                      : () =>
+                            _openReceiptHistory(widget.goodsReceiptRepository!),
                 ),
               if (_page == _ErpPage.products)
                 Padding(

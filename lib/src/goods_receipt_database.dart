@@ -111,6 +111,65 @@ class SqliteGoodsReceiptRepository implements GoodsReceiptRepository {
   final RequireErpPermission _requirePermission;
 
   @override
+  Future<List<GoodsReceipt>> listReceipts({
+    required DateTime start,
+    required DateTime end,
+    int? warehouseId,
+  }) async {
+    final first = DateTime(start.year, start.month, start.day);
+    final until = DateTime(end.year, end.month, end.day + 1);
+    final database = await _open();
+    await _requirePermission(database, ErpPermission.viewGoodsReceipts);
+    final rows = await database.rawQuery(
+      '''
+      SELECT g.id, g.purchase_order_id, g.received_at,
+             w.name AS warehouse, o.supplier_name,
+             i.sku, i.product_name, i.unit, d.quantity
+      FROM goods_receipts g
+      JOIN warehouses w ON w.id = g.warehouse_id
+      JOIN purchase_orders o ON o.id = g.purchase_order_id
+      JOIN goods_receipt_items d ON d.goods_receipt_id = g.id
+      JOIN purchase_order_items i ON i.id = d.purchase_order_item_id
+      WHERE g.received_at >= ? AND g.received_at < ?
+        ${warehouseId == null ? '' : 'AND g.warehouse_id = ?'}
+      ORDER BY g.received_at DESC, g.id DESC, d.id
+      ''',
+      [
+        first.millisecondsSinceEpoch,
+        until.millisecondsSinceEpoch,
+        ?warehouseId,
+      ],
+    );
+    final groups =
+        <int, ({Map<String, Object?> header, List<GoodsReceiptLine> items})>{};
+    for (final row in rows) {
+      final group = groups.putIfAbsent(
+        row['id'] as int,
+        () => (header: row, items: <GoodsReceiptLine>[]),
+      );
+      group.items.add((
+        sku: row['sku'] as String,
+        name: row['product_name'] as String,
+        unit: row['unit'] as String,
+        quantity: row['quantity'] as int,
+      ));
+    }
+    return [
+      for (final entry in groups.entries)
+        GoodsReceipt(
+          id: entry.key,
+          orderId: entry.value.header['purchase_order_id'] as int,
+          date: DateTime.fromMillisecondsSinceEpoch(
+            entry.value.header['received_at'] as int,
+          ),
+          warehouseName: entry.value.header['warehouse'] as String,
+          supplierName: entry.value.header['supplier_name'] as String,
+          items: entry.value.items,
+        ),
+    ];
+  }
+
+  @override
   Future<int> receive({
     required int orderId,
     required int warehouseId,
