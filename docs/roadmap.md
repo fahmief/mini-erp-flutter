@@ -1,6 +1,6 @@
 # Roadmap dan Alur GitHub
 
-Backlog di bawah sudah tersedia sebagai [delapan issue proyek](https://github.com/fahmief/mini-erp-flutter/issues).
+Backlog MVP awal tersedia sebagai [delapan issue proyek](https://github.com/fahmief/mini-erp-flutter/issues).
 
 ## Milestone
 
@@ -25,6 +25,19 @@ Backlog di bawah sudah tersedia sebagai [delapan issue proyek](https://github.co
 | ERP-08 | Finalkan evaluasi dan siapkan demo | Function Point mengikuti scope akhir, laporan analisis dan uji terhubung ke commit, serta alur demo siap. |
 
 ERP-01 dan ERP-02 dapat berjalan bersamaan. ERP-04 dan ERP-05 memberi data awal untuk menguji ERP-06. ERP-07 dapat dimulai ketika kontrak data stabil. ERP-08 memakai versi MVP yang sama untuk laporan dan demo.
+
+## Lite-ERP Flutter versi 2
+
+Setiap tahap memiliki cabang dan pull request tersendiri. Basis PR mengikuti ketergantungan antartahap. Gunakan ID kebutuhan dan skenario uji di uraian PR. [PRD versi 2](v2/prd.md) · [Desain versi 2](v2/desain.md) · [Rencana uji versi 2](v2/pengujian.md)
+
+| Tahap | Pekerjaan | Bukti selesai |
+| --- | --- | --- |
+| V2-01 | Rancangan scope, peran, ERD, migrasi, dan pengujian | Dokumen mencantumkan alur dari pemasok hingga penjualan dan aturan yang dapat diuji. |
+| V2-02 | Master produk, kategori, pemasok, dan gudang (FR-01, FR-06) | Form, pencarian, batasan unik, dan opsi master aktif berjalan. Migrasi membawa produk lama ke kategori dan satuan bawaan. |
+| V2-03 | Login dan otorisasi lokal (FR-07) | Tiga peran memperoleh aksi masing-masing. Pemanggilan aksi tulis oleh peran yang keliru ditolak. |
+| V2-04 | Purchase Order (FR-08) | PO multi-item tersimpan. Petugas Pengadaan dapat mengubah draf dan menyetujuinya. Pesanan yang disetujui terkunci. |
+| V2-05 | Penerimaan PO, kartu mutasi, dan stok per gudang (FR-02 sampai FR-05, FR-09, FR-10) | GR, saldo, dan status PO tersimpan atomik. Penjualan memeriksa gudang asal. Data lama masuk ke Gudang Utama dan saldo terverifikasi. |
+| V2-06 | Laporan, evaluasi, dan demo (FR-04, FR-11) | PDF PO dan laporan tampil. Hasil pengukuran dan pengujian pertemuan 14 tercatat bersama bukti dari APK demo versi 2. |
 
 ## Setup lingkungan dan commit pertama
 

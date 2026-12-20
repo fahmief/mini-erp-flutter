@@ -1,0 +1,51 @@
+# Rencana Pengujian Lite-ERP Flutter Versi 2
+
+Versi awal punya bukti yang dapat dipakai sebagai pembanding. Skenario di bawah adalah target pengujian saat kebutuhan versi 2 diimplementasikan. [Evaluasi dan demo versi awal](../evaluasi.md)
+
+## Pengadaan, persediaan, dan laporan
+
+| ID | Kebutuhan | Jenis | Data uji dan hasil yang diharapkan |
+| --- | --- | --- | --- |
+| UJI-12 | FR-01, FR-06 | Repository dan widget | Buat pemasok `SUP-01`, gudang `GDG-01`, kategori dan produk. Coba kode dengan spasi dan kapitalisasi berbeda setelah sebelumnya tersimpan. Duplikat ditolak. Master nonaktif hilang dari pilihan transaksi baru dan tetap terbaca dari dokumen lama. |
+| UJI-13 | FR-07 | Unit dan widget | Admin membuat akun pengadaan dan gudang. Kata sandi keliru, akun nonaktif, dan percobaan menonaktifkan admin aktif terakhir ditolak. Aksi tulis di luar peran ditolak meski layanan dipanggil langsung. Keluar mengakhiri sesi dan kembali ke login. |
+| UJI-14 | FR-08 | Repository dan widget | Buat draf dengan 10 kopi × Rp8.000 dan 5 gula × Rp4.000. Nomor PO unik, total Rp100.000, dan dua detail tersimpan. Ubah draf lalu periksa total baru. Baris duplikat, kuantitas 0, atau pemasok yang nonaktif ditolak. |
+| UJI-15 | FR-08, FR-11 | Repository dan widget | Setujui draf, lalu coba ubah pemasok, tanggal, atau jumlah. Isi PO tetap sama dan status tetap `APPROVED`. Ubah master sesudah persetujuan dan periksa data cetak PO yang sudah terkunci. |
+| UJI-16 | FR-02, FR-09 | Repository | Coba terima `DRAFT`, PO yang sudah selesai, atau pesanan dengan jumlah fisik kurang, lebih, atau baris hilang. Semua ditolak dan jumlah masuk tiap gudang tetap. |
+| UJI-17 | FR-02, FR-04, FR-09, FR-10 | Repository dan integrasi Android | Terima 10 kopi dan 5 gula untuk PO disetujui ke Gudang Utama. Satu GR dengan dua detail dan dua mutasi `IN` tersimpan. Status menjadi `COMPLETED`. Gudang Cadangan tetap 0. Dua permintaan penerimaan untuk PO yang sama menghasilkan maksimal satu GR. |
+| UJI-18 | FR-02, FR-04, FR-09, FR-10 | Repository | Simulasikan kegagalan saat menulis mutasi kedua sesudah penulisan penerimaan dimulai. GR, detail, dan seluruh mutasi percobaan dibatalkan. PO tetap `APPROVED` dan saldo tetap sama. |
+| UJI-19 | FR-03, FR-04, FR-05, FR-10 | Repository dan integrasi Android | Jual 3 kopi dari Gudang Utama yang memiliki 10. Tercatat mutasi `OUT` 3 dan saldo 7. Coba jual 8 dari Gudang Utama lalu 1 dari Gudang Cadangan yang kosong. Kedua percobaan ditolak, jumlah transaksi tetap satu, dan riwayat menunjukkan gudang transaksi yang berhasil. |
+| UJI-20 | FR-04, FR-10, FR-11 | Widget dan integrasi Android | Dengan stok minimum kopi 8, saldo 7 ditandai. Kartu mutasi gudang menampilkan satu IN dan satu OUT dengan dokumen asal. PDF PO memuat nomor, pemasok, dua baris, harga beli, dan total Rp100.000. Filter tanggal dan gudang menampilkan GR yang sesuai. |
+| UJI-21 | FR-01 sampai FR-11 | Manual Android | Jalankan skenario demo dengan tiga akun dan dua gudang. Tutup APK dan buka ulang. PO dan GR tetap dapat ditelusuri, sisa kopi 7 di Gudang Utama, dan satu penjualan tersedia di riwayat. [Skenario demo](prd.md#skenario-demo) |
+
+## Migrasi dan regresi
+
+| ID | Kebutuhan | Jenis | Data uji dan hasil yang diharapkan |
+| --- | --- | --- | --- |
+| UJI-22 | FR-01, FR-02, FR-04, FR-10 | Repository | Upgrade basis data versi 1 yang memuat satu produk dengan 10 unit penerimaan. Produk dan penerimaan tetap tersedia, saldo Gudang Utama 10, dan satu mutasi `IN` punya referensi ke dokumen lama. |
+| UJI-23 | FR-01 sampai FR-05, FR-10 | Repository dan integrasi Android | Upgrade versi 2 yang memuat 10 unit masuk dan satu penjualan 3 unit seharga Rp12.000 per unit. Gudang Utama bersisa 7. Buka ulang database dan verifikasi jumlah mutasi, ID, tanggal, serta harga dari transaksi lama. |
+| UJI-24 | FR-01 sampai FR-11 | Repository | Bandingkan instalasi baru dengan hasil upgrade versi yang didukung. Pastikan tabel, indeks unik, foreign key, dan fitur dasar bisa dipakai pada kedua jalur. |
+| UJI-25 | FR-03, FR-04, FR-05, FR-10 | Repository | Simulasikan kegagalan tulis mutasi keluar pada penjualan dua produk. Kepala penjualan, detail, dan mutasinya batal. Saldo dan jumlah transaksi sama dengan sebelum percobaan. |
+
+Ulangi UJI-01 sampai UJI-11 untuk perilaku awal. Skenario penerimaan dari versi awal dijalankan dengan GR dari PO yang disetujui. Skenario penjualan dan ringkasan memakai gudang yang sama dengan sumber stoknya. [Skenario versi awal](../pengujian.md#skenario-uji-flutter)
+
+## Function Point dan analisis kode
+
+Baseline versi awal adalah **36,34 FP** dari 46 CFP dan 14 RCAF. Susun ulang penilaian berdasarkan fungsi yang benar-benar masuk versi 2 dan batas sistem Android dengan SQLite lokal. Gunakan bobot dan faktor dari materi pertemuan 14. [Perhitungan versi awal](../pengujian.md#function-point-mvp)
+
+| Komponen | Yang ditinjau untuk versi 2 |
+| --- | --- |
+| Input | Master pengadaan, akun dan login, buat atau ubah draf PO, persetujuan, penerimaan, dan penjualan dengan pilihan gudang. Tinjau input barang masuk dari versi awal setelah GR menjadi alur inputnya. |
+| Output | PDF PO dan ringkasan stok dengan kalkulasi per gudang. |
+| Query online | Pencarian master, daftar dan rincian PO, kartu mutasi, serta riwayat penerimaan dan penjualan. |
+| File logis | Kelompok data dikenali pengguna, termasuk akun, master, PO, penerimaan, penjualan, dan kartu mutasi. Kepala dan detail dari satu dokumen dipertimbangkan sebagai satu kelompok logis. |
+| Interface eksternal | Tinjau integrasi data terhadap batas sistem saat implementasi ditutup. Scope saat ini menggunakan satu SQLite lokal. |
+
+Setelah fitur stabil, catat fungsi, tingkat kompleksitas, bobot CFP dan alasan RCAF. Hitung `FP = CFP × (0,65 + 0,01 × RCAF)`. Simpan nilai bersama commit yang menjadi dasar pengukuran.
+
+Analisis Understand 2.6 masih menunggu akses alat atau keputusan dosen tentang pengganti. Catat sumber metrik yang tersedia seperti `flutter analyze`, jumlah baris sumber, dan cakupan tes. [Status Understand 2.6](https://github.com/fahmief/mini-erp-flutter/issues/2)
+
+## Bukti tiap tahap
+
+1. Jalankan `flutter analyze` dan `flutter test` setelah perubahan aplikasi. Ulangi skenario Android yang terdampak di emulator uji.
+2. Catat ID skenario, lingkungan, data awal, hasil aktual, status, dan commit. Lampirkan log atau bukti layar dengan data fiktif.
+3. Buat APK final dari commit yang sama dengan evaluasi. Uji alur demo, penolakan input, dan persistensi setelah aplikasi dibuka kembali.
