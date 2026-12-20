@@ -1,3 +1,4 @@
+import 'package:mini_erp_toko/src/master_data_database.dart';
 import 'package:sqflite/sqflite.dart';
 
 Future<Database> openLegacyErpDatabase(
@@ -49,6 +50,7 @@ Future<Database> openLegacyErpDatabase(
       await database.execute('''
         CREATE INDEX sale_items_by_product ON sale_items(product_id)
       ''');
+      if (version >= 3) await addMasterDataSchema(database);
     },
   );
 }

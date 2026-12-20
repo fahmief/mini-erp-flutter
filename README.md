@@ -2,7 +2,7 @@
 
 Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Satu operator toko memakai aplikasi Flutter di Android untuk mencatat barang masuk dan penjualan, lalu memeriksa sisa stok dan riwayat transaksi.
 
-**Status proyek** · Fitur MVP dan Master Data tersedia. Produk, barang masuk, dan penjualan tersimpan di SQLite. Master Data mengelola kategori, pemasok, dan gudang. Ringkasan menampilkan jumlah masuk, terjual, dan sisa stok. Riwayat menampilkan transaksi pada tanggal yang dipilih.
+**Status proyek** · Fitur MVP, Master Data, dan Login tersedia. Tiga peran lokal mengakses fitur sesuai tanggung jawabnya. Produk, barang masuk, penjualan, dan akun tersimpan di SQLite.
 
 ## Menjalankan aplikasi
 
@@ -24,9 +24,11 @@ flutter run
 
 Jika ada beberapa perangkat Android, pilih satu dengan menambahkan `-d` dan ID dari hasil `flutter devices`. ID perangkat yang sedang menyala bisa berbeda setiap kali emulator dibuka.
 
-Jika aplikasi versi sebelumnya masih aktif lewat `flutter run`, tekan `q` di terminal lalu jalankan aplikasi lagi. Pembukaan aplikasi memigrasikan SQLite ke skema 3. Produk lama mendapat kategori Umum, satuan Pcs, dan stok minimum 0. Produk, penerimaan, dan penjualan yang tersimpan tetap dapat dibaca.
+Jika aplikasi versi sebelumnya masih aktif lewat `flutter run`, tekan `q` di terminal lalu jalankan aplikasi lagi. Pembukaan aplikasi memigrasikan SQLite ke skema 4. Produk dari skema 1 atau 2 mendapat kategori Umum, satuan Pcs, dan stok minimum 0. Data master, penerimaan, dan penjualan yang sudah tersimpan bisa dibuka setelah masuk.
 
-Di layar **Produk**, buka **Master data** untuk menambah, mencari, mengubah, atau menonaktifkan kategori, pemasok, dan gudang. Pilih kategori, satuan, serta stok minimum saat mengisi form produk. Pengaturan status aktif ada di formulir ubah. [Tahap Master Data pada roadmap](docs/roadmap.md#lite-erp-flutter-versi-2)
+Saat pertama kali membuka aplikasi dengan database tanpa akun, isi **Buat akun Admin** dengan nama, nama pengguna, dan kata sandi pribadi. Setelah masuk, pilih **Menu akun → Akun pengguna** untuk menambah akun Pengadaan dan Gudang, mengganti peran, atau mereset kata sandi. Pilih **Menu akun → Keluar** untuk berganti akun. [Peran pengguna](docs/v2/prd.md#peran-pengguna)
+
+Sebagai Admin, buka **Produk → Master data** untuk mengelola kategori, pemasok, dan gudang. Pilih kategori, satuan, serta stok minimum saat mengisi form produk. Pengaturan status aktif ada di formulir ubah. [Roadmap versi 2](docs/roadmap.md#lite-erp-flutter-versi-2)
 
 Tambah produk dari tab **Produk**, lalu catat penerimaan di **Stok**. Di tab **Penjualan**, pilih **Tambah ke keranjang**, isi jumlah jual, lalu pilih **Simpan penjualan**. Aplikasi menampilkan nomor transaksi saat berhasil. Buka **Stok** untuk memeriksa jumlah terjual dan sisanya.
 
@@ -38,7 +40,7 @@ Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal.
 
 ## Alur demo MVP
 
-Gunakan emulator uji dengan data fiktif. Untuk mengulang demo pada database yang sudah berisi data, pakai SKU baru dan periksa transaksi untuk produk demo tersebut.
+Masuk sebagai Admin di emulator uji dan gunakan data fiktif. Untuk mengulang demo pada database yang sudah berisi data, pakai SKU baru dan periksa transaksi untuk produk demo tersebut.
 
 1. Tambahkan Kopi Bubuk dengan SKU `KOPI-01` dan harga Rp12.000.
 2. Catat 10 unit barang masuk. Ringkasan menampilkan stok 10 unit.

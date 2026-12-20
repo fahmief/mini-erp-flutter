@@ -7,7 +7,7 @@ Versi awal punya bukti yang dapat dipakai sebagai pembanding. Skenario di bawah 
 | ID | Kebutuhan | Jenis | Data uji dan hasil yang diharapkan |
 | --- | --- | --- | --- |
 | UJI-12 | FR-01, FR-06 | Repository dan widget | Buat pemasok `SUP-01`, gudang `GDG-01`, kategori dan produk. Coba kode dengan spasi dan kapitalisasi berbeda setelah sebelumnya tersimpan. Duplikat ditolak. Master nonaktif hilang dari pilihan transaksi baru dan tetap terbaca dari dokumen lama. |
-| UJI-13 | FR-07 | Unit dan widget | Admin membuat akun pengadaan dan gudang. Kata sandi keliru, akun nonaktif, dan percobaan menonaktifkan admin aktif terakhir ditolak. Aksi tulis di luar peran ditolak meski layanan dipanggil langsung. Keluar mengakhiri sesi dan kembali ke login. |
+| UJI-13 | FR-07 | Repository dan integrasi Android | Admin membuat akun Pengadaan dan Gudang. Kata sandi keliru, akun nonaktif, dan percobaan menonaktifkan atau mengubah peran Admin aktif terakhir ditolak. Aksi tulis di luar peran ditolak saat repository dipanggil langsung. Keluar mengakhiri sesi dan kembali ke login. Ulangi pada basis data hasil upgrade dari skema 3. |
 | UJI-14 | FR-08 | Repository dan widget | Buat draf dengan 10 kopi × Rp8.000 dan 5 gula × Rp4.000. Nomor PO unik, total Rp100.000, dan dua detail tersimpan. Ubah draf lalu periksa total baru. Baris duplikat, kuantitas 0, atau pemasok yang nonaktif ditolak. |
 | UJI-15 | FR-08, FR-11 | Repository dan widget | Setujui draf, lalu coba ubah pemasok, tanggal, atau jumlah. Isi PO tetap sama dan status tetap `APPROVED`. Ubah master sesudah persetujuan dan periksa data cetak PO yang sudah terkunci. |
 | UJI-16 | FR-02, FR-09 | Repository | Coba terima `DRAFT`, PO yang sudah selesai, atau pesanan dengan jumlah fisik kurang, lebih, atau baris hilang. Semua ditolak dan jumlah masuk tiap gudang tetap. |
@@ -64,3 +64,17 @@ Pada 7 Desember 2026, kode Master Data diuji dengan Flutter 3.50.2 dan Dart 3.14
 APK debug reguler berhasil dipasang dan dibuka. Pemasok fiktif dengan masukan kode `sup-uji-v2` tampil sebagai `SUP-UJI-V2` dan masih tersedia setelah aplikasi dihentikan dan dibuka kembali. [Log verifikasi](bukti/master-data.txt) · [Layar setelah buka ulang](bukti/master-data-android.png)
 
 Pemeriksaan ledger dan saldo per gudang pada UJI-22 dan UJI-23 dilanjutkan saat penerimaan PO diterapkan pada V2-05.
+
+## Hasil V2-03 Login dan Hak Akses
+
+Pada 14 Desember 2026, `flutter analyze --no-pub` selesai tanpa temuan. Sebanyak 24 tes lokal di Windows dan tiga tes integrasi di emulator Android 7.0 API 24 x86_64 lulus. Pengujian memakai Flutter 3.50.2 dan Dart 3.14.2. [Commit aplikasi](https://github.com/fahmief/mini-erp-flutter/commit/8edd4330d1813bcb03bf4687b48316269800b4ef)
+
+| Skenario | Hasil |
+| --- | --- |
+| UJI-13. Setup dan login | Dua permintaan setup hanya membuat satu Admin. Nama pengguna duplikat ditolak setelah normalisasi. Kata sandi sama pada dua akun menghasilkan salt berbeda. Kata sandi keliru gagal masuk. |
+| UJI-13. Peran dan sesi | Admin membuat akun Pengadaan dan Gudang. Pengadaan membaca produk serta pemasok tanpa aksi ubah. Gudang mencatat barang masuk. Repository menolak akses ke aksi yang berada di luar peran atau setelah pengguna keluar. |
+| UJI-13. Kelola akun | Perubahan peran dan reset kata sandi berlaku pada login berikutnya. Aplikasi menolak login akun nonaktif, penonaktifan Admin aktif terakhir, dan perubahan peran Admin aktif terakhir. Reset kata sandi akun Admin yang sedang dipakai menutup sesi dan mengembalikan pengguna ke layar masuk. |
+| UJI-13. Migrasi | Pada Android, upgrade skema 3 ke 4 mempertahankan data pemasok, stok 7 unit, serta transaksi lama senilai Rp12.000 per unit. Penambahan 2 unit oleh Gudang membuat stok menjadi 9. |
+| Regresi | Uji Master Data dengan migrasi dari skema 2 serta uji penerimaan, penjualan, dan riwayat pada database baru lulus dengan akun Admin yang sudah masuk. |
+
+APK debug reguler berhasil dipasang. Setelah Admin demo dibuat, proses aplikasi dihentikan dan dibuka kembali. Layar masuk tampil, Admin yang tersimpan bisa masuk, dan akunnya tersedia di daftar pengguna. [Log pengujian](bukti/login-dan-hak-akses.txt) · [Layar masuk](bukti/login-android.png) · [Daftar akun](bukti/akun-android.png)

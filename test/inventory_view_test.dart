@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mini_erp_toko/main.dart';
+import 'package:mini_erp_toko/src/accounts.dart';
 import 'package:mini_erp_toko/src/inventory.dart';
 import 'package:mini_erp_toko/src/master_data.dart';
 import 'package:mini_erp_toko/src/sales.dart';
+
+import 'support/account_fixture.dart';
 
 void main() {
   testWidgets('UJI-02 mencari SKU, nama, dan menampilkan hasil kosong', (
@@ -15,6 +18,7 @@ void main() {
         repository: repository,
         salesRepository: repository,
         masterDataRepository: repository,
+        accountRepository: _TestAccountRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -42,6 +46,7 @@ void main() {
         repository: repository,
         salesRepository: repository,
         masterDataRepository: repository,
+        accountRepository: _TestAccountRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -141,4 +146,15 @@ class _InventoryStub
     String? address,
     bool isActive = true,
   }) => throw UnimplementedError();
+}
+
+class _TestAccountRepository implements AccountRepository {
+  @override
+  LocalAccount get currentAccount => testAdmin;
+
+  @override
+  Future<bool> needsSetup() async => false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -43,7 +43,7 @@ flowchart TD
 | Layar | Aksi utama |
 | --- | --- |
 | Login | Masuk dengan akun lokal. Pada pemakaian pertama, siapkan akun Admin. Saat keluar atau membuka aplikasi dari awal, tampilkan login. |
-| Master | Admin memilih tab Produk, Kategori, Pemasok, Gudang, atau Akun dari menu. Tiap daftar menyediakan pencarian dan form tambah atau ubah. |
+| Master | Admin mengelola Produk, Kategori, Pemasok, dan Gudang. Menu akun membuka daftar pengguna dengan form tambah dan ubah. Petugas Pengadaan dapat membaca daftar pemasok. |
 | PO | Petugas Pengadaan memfilter daftar menurut status atau pemasok, membuat pesanan, mengubah draf, lalu menyetujui melalui detail. Detail menampilkan status, total, dan aksi PDF untuk PO yang sudah disetujui. |
 | Penerimaan | Petugas Gudang membuka PO yang siap diterima, memilih gudang dan tanggal terima, lalu mencocokkan jumlah fisik semua baris. Setelah berhasil, tampilkan nomor GR dan status PO. |
 | Stok | Pengguna memilih gudang. Ringkasan menampilkan masuk, keluar, sisa, dan tanda stok minimum. Ketuk produk untuk melihat kartu mutasi beserta dokumen asalnya. |
@@ -106,9 +106,10 @@ Aktifkan foreign key dan pertahankan referensi dokumen transaksi. Master yang di
 ## Migrasi dari database lama
 
 1. Skema 3 menambahkan kategori `Umum`, gudang `Gudang Utama`, dan satuan `Pcs` sebagai nilai awal untuk migrasi katalog. Produk lama aktif dan memiliki stok minimum 0. Pertahankan ID, SKU, nama, dan harga produk yang tersimpan.
-2. Saat fitur penerimaan dan ledger diaktifkan, isi gudang asal pada penjualan lama dengan Gudang Utama. Buat satu mutasi `IN` dari setiap baris penerimaan lama dan satu mutasi `OUT` dari setiap detail penjualan lama. Gunakan waktu dan ID dokumen asal.
-3. Ubah pembacaan saldo dan penulisan penjualan ke ledger pada tahap yang sama. Simpan GR sebagai sumber penerimaan baru. Penerimaan dari versi awal tetap tersedia sebagai arsip. Perubahan skema dan pengisian data berjalan berurutan dalam transaksi migrasi.
-4. Cocokkan saldo sebelum dan sesudah migrasi. Uji jalur instalasi baru, upgrade dari database versi 1 dan 2, serta buka ulang database hasil upgrade. Pastikan setiap sumber memiliki satu mutasi.
+2. Skema 4 menambahkan tabel `users`. Pada database baru atau hasil upgrade, pengguna membuat Admin pertama melalui aplikasi. Data transaksi dan master dari skema sebelumnya tetap bisa dibuka setelah masuk.
+3. Saat fitur penerimaan dan ledger diaktifkan, isi gudang asal pada penjualan lama dengan Gudang Utama. Buat satu mutasi `IN` dari setiap baris penerimaan lama dan satu mutasi `OUT` dari setiap detail penjualan lama. Gunakan waktu dan ID dokumen asal.
+4. Ubah pembacaan saldo dan penulisan penjualan ke ledger pada tahap yang sama. Simpan GR sebagai sumber penerimaan baru. Penerimaan dari versi awal tetap tersedia sebagai arsip. Perubahan skema dan pengisian data berjalan berurutan dalam transaksi migrasi.
+5. Cocokkan saldo sebelum dan sesudah migrasi. Uji jalur instalasi baru, upgrade dari skema 1 sampai skema aktif, serta buka ulang database hasil upgrade. Pastikan setiap sumber memiliki satu mutasi saat ledger diterapkan.
 
 [Rancangan kebutuhan](prd.md) · [Skenario pengujian](pengujian.md#migrasi-dan-regresi)
 
@@ -119,3 +120,17 @@ Skema 3 menyimpan `categories`, `suppliers`, `warehouses`, dan atribut katalog p
 Produk nonaktif dapat ditelusuri dari katalog, ringkasan stok, dan riwayat. Pemilih barang masuk dan keranjang baru menawarkan produk aktif. Repository memeriksa lagi status produk sebelum mencatat barang masuk atau penjualan agar keranjang yang terbuka sebelumnya ikut divalidasi.
 
 Satuan adalah label satuan dasar produk. Kuantitas lama dibaca sebagaimana tercatat. Ringkasan dan penjualan tahap ini memakai saldo dari penerimaan dan penjualan versi awal. Pada V2-05, ledger menyediakan saldo per gudang bersama alur penerimaan PO. [Roadmap](../roadmap.md#lite-erp-flutter-versi-2)
+
+## Implementasi tahap Login dan Hak Akses
+
+Nama pengguna dinormalisasi sebelum disimpan atau dipakai untuk masuk. Admin menetapkan kata sandi 12–128 karakter untuk akun baru atau saat reset. Kata sandi disimpan sebagai digest versi PBKDF2-HMAC-SHA256 dengan 600.000 iterasi dan salt acak per akun. Perhitungan berjalan di isolate Dart agar antarmuka tetap merespons. [API PBKDF2](https://pub.dev/documentation/cryptography/latest/cryptography/Pbkdf2-class.html) · [Panduan penyimpanan kata sandi OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+
+Sesi berada di memori dan berakhir saat proses aplikasi berhenti atau pengguna keluar. Mengganti kata sandi atau mengubah peran akun yang sedang dipakai juga mengakhiri sesi. Pembuatan Admin pertama dan pengecekan agar selalu ada satu Admin aktif dilakukan dalam transaksi SQLite.
+
+| Peran | Akses pada tahap V2-03 |
+| --- | --- |
+| Admin | Kelola akun dan master, catat penjualan, lihat stok dan riwayat penjualan. |
+| Pengadaan | Lihat produk, pemasok, dan stok. |
+| Gudang | Lihat stok dan catat barang masuk. |
+
+Admin juga dapat mencatat barang masuk pada alur versi awal selama penerimaan PO masih dalam pengembangan. Repository memeriksa peran dari akun aktif di SQLite sebelum membaca data terbatas atau menyimpan perubahan. Pemeriksaan dan penulisan berada dalam transaksi yang sama untuk perubahan akun, master, barang masuk, dan penjualan.

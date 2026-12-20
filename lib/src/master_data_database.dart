@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
+import 'account_database.dart';
+import 'accounts.dart';
 import 'inventory.dart';
 import 'master_data.dart';
 
@@ -61,13 +63,20 @@ Future<void> addMasterDataSchema(Database database) async {
 }
 
 class SqliteMasterDataRepository implements MasterDataRepository {
-  const SqliteMasterDataRepository(this._open);
+  const SqliteMasterDataRepository(this._open, this._requirePermission);
 
   final Future<Database> Function() _open;
+  final RequireErpPermission _requirePermission;
 
   @override
   Future<List<MasterDataRecord>> listMasterData(MasterDataKind kind) async {
     final database = await _open();
+    await _requirePermission(
+      database,
+      kind == MasterDataKind.supplier
+          ? ErpPermission.viewSuppliers
+          : ErpPermission.manageMasterData,
+    );
     final rows = await database.query(
       _table(kind),
       orderBy: 'name COLLATE NOCASE, id',
@@ -116,19 +125,22 @@ class SqliteMasterDataRepository implements MasterDataRepository {
     final database = await _open();
     final table = _table(kind);
     try {
-      if (recordId == null) {
-        await database.insert(table, values);
-      } else {
-        final updated = await database.update(
-          table,
-          values,
-          where: 'id = ?',
-          whereArgs: [recordId],
-        );
-        if (updated == 0) {
-          throw ErpInputException('${kind.label} tidak ditemukan.');
+      await database.transaction((transaction) async {
+        await _requirePermission(transaction, ErpPermission.manageMasterData);
+        if (recordId == null) {
+          await transaction.insert(table, values);
+        } else {
+          final updated = await transaction.update(
+            table,
+            values,
+            where: 'id = ?',
+            whereArgs: [recordId],
+          );
+          if (updated == 0) {
+            throw ErpInputException('${kind.label} tidak ditemukan.');
+          }
         }
-      }
+      });
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
         final key = kind.hasCode ? 'Kode' : 'Nama';

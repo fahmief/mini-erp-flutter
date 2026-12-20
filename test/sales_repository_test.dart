@@ -7,6 +7,7 @@ import 'package:mini_erp_toko/src/sales.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'support/account_fixture.dart';
 import 'support/legacy_erp_database.dart';
 
 void main() {
@@ -20,7 +21,10 @@ void main() {
 
   setUp(() async {
     database = await openErpDatabase(databasePath: inMemoryDatabasePath);
-    repository = SqliteInventoryRepository(() async => database);
+    repository = SqliteInventoryRepository(
+      () async => database,
+      permitTestAccount,
+    );
   });
 
   tearDown(() => database.close());
@@ -282,9 +286,12 @@ void main() {
 
       final upgraded = await openErpDatabase(databasePath: file);
       addTearDown(upgraded.close);
-      final migrated = SqliteInventoryRepository(() async => upgraded);
+      final migrated = SqliteInventoryRepository(
+        () async => upgraded,
+        permitTestAccount,
+      );
       final stock = (await migrated.listStock()).single;
-      expect(await upgraded.getVersion(), 3);
+      expect(await upgraded.getVersion(), 4);
       expect(stock.product.id, 17);
       expect(stock.product.sku, 'BISKUIT-01');
       expect(stock.product.categoryName, 'Umum');

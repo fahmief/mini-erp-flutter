@@ -13,7 +13,7 @@ class InventoryViewModel extends ChangeNotifier {
 
   final InventoryRepository _repository;
   final SalesRepository _salesRepository;
-  final MasterDataRepository _masterDataRepository;
+  final MasterDataRepository? _masterDataRepository;
   List<StockBalance> _stock = const [];
   List<MasterDataRecord> _categories = const [];
   bool _loading = false;
@@ -35,9 +35,11 @@ class InventoryViewModel extends ChangeNotifier {
     _notify();
     try {
       final stock = await _repository.listStock();
-      final categories = await _masterDataRepository.listMasterData(
-        MasterDataKind.category,
-      );
+      final categories =
+          await _masterDataRepository?.listMasterData(
+            MasterDataKind.category,
+          ) ??
+          const <MasterDataRecord>[];
       if (request == _request) {
         _stock = List.unmodifiable(stock);
         _categories = List.unmodifiable(categories);
