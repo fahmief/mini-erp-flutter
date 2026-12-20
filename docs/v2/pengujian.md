@@ -94,3 +94,14 @@ Uji perubahan snapshot pada UJI-15 mencakup data dokumen. Pencetakan PDF dijadwa
 Tiga skenario integrasi lulus pada emulator Android API 24 x86_64. Skenario mencakup alur PO, regresi login, dan regresi penjualan serta riwayat. Alur PO juga lulus saat diulang pada kode akhir. APK debug berhasil dipasang dan dibuka pada emulator uji. [Log pengujian](bukti/purchase-order.txt)
 
 Perhitungan Function Point untuk versi V2-04, hasil cakupan uji lokal, dan status Understand 2.6 tersedia di [laporan demo pertemuan 14](demo-pertemuan-14.md).
+
+## Hasil V2-05 Penerimaan PO dan Stok per Gudang
+
+Pada 20 Desember 2026, analyzer selesai tanpa temuan, 32 tes lokal lulus, dan empat skenario integrasi lulus pada emulator Android API 24 x86_64. [Commit aplikasi](https://github.com/fahmief/mini-erp-flutter/commit/cb1fd8b) · [Bukti pengujian](bukti/goods-receipt.txt)
+
+| Skenario | Hasil |
+| --- | --- |
+| UJI-16 hingga UJI-18 | Penerimaan draf, jumlah fisik yang berbeda, dan gudang nonaktif ditolak. Dua permintaan untuk satu PO menghasilkan satu GR dengan dua mutasi. Kegagalan pada mutasi kedua membatalkan GR dan membiarkan PO tetap disetujui. |
+| UJI-19 dan UJI-25 | Checkout membaca saldo gudang terpilih. Penjualan 3 unit menyisakan 7 dari 10, sedangkan pengambilan dari gudang kosong ditolak. Kegagalan penulisan mutasi kedua membatalkan seluruh penjualan. |
+| UJI-22 hingga UJI-24 | Pengujian lokal dan Android memeriksa upgrade dari skema 1 sampai 5 ke skema 6. Data historis, saldo, harga transaksi dan asal mutasi dapat dibaca. Status PO disetujui tetap tersedia setelah upgrade dari skema 5. |
+| Regresi Android | Login dan akses per peran, Master Data, draf dan persetujuan PO, kartu mutasi, serta riwayat penjualan lulus. Petugas Gudang menerima PO dan saldo versi lama bertambah dari 7 ke 9 pada Gudang Utama. |
