@@ -105,3 +105,7 @@ Pada 20 Desember 2026, analyzer selesai tanpa temuan, 32 tes lokal lulus, dan em
 | UJI-19 dan UJI-25 | Checkout membaca saldo gudang terpilih. Penjualan 3 unit menyisakan 7 dari 10, sedangkan pengambilan dari gudang kosong ditolak. Kegagalan penulisan mutasi kedua membatalkan seluruh penjualan. |
 | UJI-22 hingga UJI-24 | Pengujian lokal dan Android memeriksa upgrade dari skema 1 sampai 5 ke skema 6. Data historis, saldo, harga transaksi dan asal mutasi dapat dibaca. Status PO disetujui tetap tersedia setelah upgrade dari skema 5. |
 | Regresi Android | Login dan akses per peran, Master Data, draf dan persetujuan PO, kartu mutasi, serta riwayat penjualan lulus. Petugas Gudang menerima PO dan saldo versi lama bertambah dari 7 ke 9 pada Gudang Utama. |
+
+## Hasil V2-06 Versi Akhir
+
+Pada 20 Desember 2026, analyzer selesai tanpa temuan dan 35 tes lokal lulus dengan cakupan baris 51,92%. Lima skenario Android lulus pada emulator API 24 x86_64. Pengujian mencakup UJI-20 dan UJI-21 serta empat regresi untuk login, penjualan, master data dan migrasi, serta persetujuan PO. [Commit aplikasi](https://github.com/fahmief/mini-erp-flutter/commit/2da36dffd20be1e48dc97ec03713d67978fa6a65) · [Evaluasi dan rincian uji](evaluasi.md)

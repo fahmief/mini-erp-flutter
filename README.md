@@ -6,7 +6,7 @@ Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Admin, Pengadaan, dan 
 
 ## Menjalankan aplikasi
 
-Gunakan Flutter 3.50.2, Android SDK Platform 36, dan Android NDK 28.2.13676358. Jalankan perintah berikut dari terminal VS Code di folder proyek. Setelah menambahkan Flutter ke `PATH` Windows, buka ulang VS Code agar terminal memuatnya.
+Gunakan Flutter 3.50.2, Android SDK Platform 36, dan Android NDK 28.2.13676358. Build aplikasi juga memakai SDK Platform 34 untuk paket `printing`. Gradle dapat mengambilnya saat build pertama jika lisensi Android SDK sudah diterima. Jalankan perintah berikut dari terminal VS Code di folder proyek. Setelah menambahkan Flutter ke `PATH` Windows, buka ulang VS Code agar terminal memuatnya.
 
 Jika belum ada emulator atau perangkat Android yang terhubung, nyalakan emulator proyek. Untuk nama emulator lain, lihat ID-nya dengan `flutter emulators`.
 

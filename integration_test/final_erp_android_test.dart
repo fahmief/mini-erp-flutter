@@ -107,6 +107,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    Future<void> waitFor(Finder finder) async {
+      final elapsed = Stopwatch()..start();
+      while (finder.evaluate().isEmpty &&
+          elapsed.elapsed < const Duration(seconds: 35)) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(finder, findsOneWidget);
+      await tester.pumpAndSettle();
+    }
+
     Future<void> tap(Finder finder) async {
       await tester.ensureVisible(finder);
       await tester.tap(finder);
@@ -125,6 +135,7 @@ void main() {
       await enter('sign-in-username', username);
       await enter('sign-in-password', testPassword);
       await tap(find.text('Masuk'));
+      await waitFor(find.byTooltip('Menu akun'));
     }
 
     Future<void> tab(String label) =>

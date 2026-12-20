@@ -1,0 +1,47 @@
+Evaluasi Lite-ERP Flutter 0.2.0
+Commit aplikasi 2da36dffd20be1e48dc97ec03713d67978fa6a65
+20 Desember 2026
+
+flutter analyze --no-pub
+No issues found! (ran in 6.0s)
+
+flutter test --no-pub --coverage --reporter expanded
+00:47 +35: All tests passed!
+LCOV 1257 baris tercakup dari 2421 baris, 51,92%.
+
+flutter test --no-pub -d emulator-5560 --reporter expanded integration_test/final_erp_android_test.dart
+Mini_ERP_Test_API_24 / Android 7.0 / x86_64
+00:00 +0: UJI-20 dan UJI-21 pengadaan sampai laporan pada Android
+00:43 +1: All tests passed!
+
+Regresi empat skenario Android dengan flutter test --no-pub -d emulator-5560 --reporter expanded
+00:00 +0: integration_test/accounts_android_test.dart: UJI-13 pergantian peran dan login setelah upgrade dari SQLite 3
+01:25 +1: integration_test/inventory_android_test.dart: Penjualan dan riwayat tetap tersedia setelah SQLite dibuka ulang
+02:19 +2: integration_test/master_data_android_test.dart: UJI-12 dan UJI-23 Master Data berfungsi setelah upgrade v2
+03:15 +3: integration_test/purchase_order_android_test.dart: UJI-14 dan UJI-15 PO multi-item terkunci setelah persetujuan
+03:44 +4: All tests passed!
+
+flutter build apk --debug --no-pub
+Running Gradle task 'assembleDebug'...                            118.3s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+
+package: name='com.example.mini_erp_toko' versionCode='2' versionName='0.2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Nama APK Mini-ERP-Toko-v0.2.0.apk
+Ukuran byte 193940913
+SHA-256 22A2D5EE7B3B949818F7E06AADFB56EBA1B9C9F0061BBF443EA6462C10823348
+
+adb -s emulator-5560 install -r
+Performing Streamed Install
+Success
+
+adb -s emulator-5560 shell am start -W -S
+Stopping: com.example.mini_erp_toko
+Starting: Intent { cmp=com.example.mini_erp_toko/.MainActivity }
+Status: ok
+Activity: com.example.mini_erp_toko/.MainActivity
+ThisTime: 2357
+TotalTime: 2357
+WaitTime: 2365
+Complete
+Layar awal terverifikasi: Buat akun Admin.

@@ -47,9 +47,28 @@ Status aktif dan reset kata sandi masuk dalam aksi ubah. Barang masuk baru dihit
 
 **FP = 170 × (0,65 + 0,01 × 22) = 147,90 FP.** Angka ini memperkirakan ukuran fungsi dalam cakupan versi 2.
 
+## Analisis kode dan cakupan uji lokal
+
+Kode aplikasi terdiri dari **34 berkas Dart dan 5.936 baris fisik** pada `lib/`, termasuk baris kosong dan komentar. `flutter analyze --no-pub` selesai tanpa temuan. `flutter test --no-pub --coverage --reporter expanded` meluluskan **35 tes lokal** dengan cakupan **51,92%**, yaitu 1.257 dari 2.421 baris yang tercatat di LCOV. [Commit aplikasi](https://github.com/fahmief/mini-erp-flutter/commit/2da36dffd20be1e48dc97ec03713d67978fa6a65)
+
 ## Pemeriksaan Understand
 
 Understand Build 1270 berhasil dibuka dalam mode Demo. Konfigurasi bahasa `dart` ditolak oleh CLI versi itu. Hasil analisis untuk Flutter memakai analyzer Dart, metrik baris sumber, dan cakupan tes. Materi kuliah menyebut Understand 2.6. Evaluasi ini mencatat pengujian aplikasi yang benar-benar dijalankan. [Hasil pemeriksaan Build 1270](demo-pertemuan-14.md#3-understand-26-dan-analisis-kode) · [Daftar bahasa SciTools](https://documentation.scitools.com/help/getting-started/supported-languages.html)
+
+## Pengujian Android
+
+UJI-20 dan UJI-21 lulus pada emulator Android API 24 x86_64. Empat skenario regresi Android untuk akun, persediaan dan penjualan, Master Data dan migrasi, serta PO juga lulus. Skenario utama memakai akun dan transaksi fiktif serta memeriksa alur berikut.
+
+| Alur | Hasil |
+| --- | --- |
+| Pengadaan | PO dua barang senilai Rp100.000 disetujui. Pratinjau PDF berhasil merender halaman untuk pesanan itu. |
+| Penerimaan | Petugas Gudang menerima 10 kopi dan 5 gula di Gudang Utama. Riwayat menunjukkan nomor GR dan PO serta rincian barang. Filter Gudang Cadangan menghasilkan daftar kosong. |
+| Penjualan dan mutasi | Admin menjual 3 kopi dari Gudang Utama dengan total Rp36.000. Penjualan 1 kopi dari Gudang Cadangan ditolak. Saldo kopi di Gudang Utama 7, ditandai di bawah minimum 8, dan kartu mutasi mencatat 10 masuk serta 3 keluar. |
+| Buka ulang | Database tetap memuat satu GR, satu penjualan, saldo kopi 7, dan PO berstatus `COMPLETED`. Pemeriksaan foreign key SQLite tidak menemukan referensi yang putus. |
+
+## APK pengumpulan
+
+`flutter build apk --debug --no-pub` menghasilkan APK 0.2.0 untuk ARM 32-bit, ARM64, dan x86_64. APK berhasil dipasang dan dibuka pada emulator uji. Nama berkas yang disiapkan adalah `Mini-ERP-Toko-v0.2.0.apk` dengan SHA-256 `22A2D5EE7B3B949818F7E06AADFB56EBA1B9C9F0061BBF443EA6462C10823348`. [Bukti pengujian dan build](bukti/evaluasi-akhir.txt)
 
 ## Demo pengumpulan
 
