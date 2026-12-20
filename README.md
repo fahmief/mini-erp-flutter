@@ -61,7 +61,7 @@ Gunakan akun dan produk fiktif pada emulator uji. Pada database yang sudah beris
 | Dokumen | Isi |
 | --- | --- |
 | [PRD](docs/prd.md) | Pengguna, scope, aturan bisnis, dan kriteria penerimaan |
-| [Desain](docs/desain.md) | Alur layar, arsitektur Flutter, tech stack, dan ERD |
+| [Desain v0.2.0](docs/v2/desain.md) · [PDF desain](docs/v2/Desain-Mini-ERP-Toko-v0.2.0.pdf) | Aktor, arsitektur, HIPO, flowchart, ERD SQLite, dan class diagram berdasarkan implementasi |
 | [Rencana pengujian](docs/pengujian.md) | Function Point MVP, pemeriksaan Understand 2.6, dan skenario uji Flutter |
 | [Evaluasi dan demo](docs/evaluasi.md) | Hasil uji akhir, bukti Android, dan versi APK demo |
 | [Lite-ERP versi 2](docs/v2/prd.md) | Master Data serta rancangan pengadaan, penerimaan, peran, penjualan, dan stok per gudang |

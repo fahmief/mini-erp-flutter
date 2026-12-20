@@ -1,14 +1,41 @@
-# Desain Lite-ERP Flutter Versi 2
+# Desain Mini ERP Toko v0.2.0
+
+Dokumentasi ini mengikuti aplikasi pada tag `v0.2.0` dan SQLite skema 6. Admin, Pengadaan, dan Gudang memakai satu perangkat secara bergantian. PO berarti Purchase Order, sedangkan GR berarti Goods Receipt. [PDF desain](Desain-Mini-ERP-Toko-v0.2.0.pdf) · [Desain MVP](../desain.md) · [PRD](prd.md) · [Evaluasi dan alur demo](evaluasi.md) · [Versi aplikasi](https://github.com/fahmief/mini-erp-flutter/tree/v0.2.0)
+
+## Aktor dan akses
+
+```mermaid
+flowchart TB
+    A["Admin"] --> AM(["Kelola akun dan master<br/>Catat dan lihat penjualan<br/>Lihat PO, PDF, dan riwayat GR"])
+    P["Pengadaan"] --> PM(["Lihat produk dan pemasok<br/>Buat, ubah, dan setujui PO<br/>Buka PDF PO"])
+    G["Gudang"] --> GM(["Buka PO yang disetujui<br/>Catat GR dari PO<br/>Lihat riwayat GR"])
+    AM --> ST(["Ketiga peran melihat stok dan kartu mutasi per gudang"])
+    PM --> ST
+    GM --> ST
+```
+
+Pada basis data kosong, pengguna membuat akun Admin pertama. Setelah masuk, aplikasi menampilkan aksi sesuai peran, dan repository memeriksa ulang akun aktif untuk operasi yang dibatasi. Peran diganti dengan keluar lalu masuk memakai akun lain. [Aturan kebutuhan FR-07](prd.md#kebutuhan-fungsional) · [Bukti UJI-13](pengujian.md#hasil-v2-03-login-dan-hak-akses)
 
 ## Arsitektur
 
 Flutter dan Material menangani antarmuka Android. Dart menjalankan aturan bisnis. SQLite melalui `sqflite` menyimpan akun lokal, master, dokumen transaksi, dan mutasi. Pembuatan PDF memakai data PO yang sudah disetujui.
 
+```mermaid
+flowchart LR
+    V["View Flutter<br/>Form dan layar"]
+    VM["ViewModel Dart<br/>State dan aksi layar"]
+    R["Repository SQLite<br/>Validasi dan transaksi"]
+    DB[("SQLite lokal<br/>Skema 6")]
+    PDF["PDF dan printing<br/>Pratinjau pada Android"]
+    V --> VM --> R --> DB
+    V -->|"PO yang sudah dikunci"| PDF
+```
+
 | Lapisan | Tanggung jawab |
 | --- | --- |
 | View | Menampilkan daftar, status, form, dan pesan validasi. Menu ditampilkan sesuai peran sesi. |
 | ViewModel | Memuat state layar dan meneruskan aksi pengguna. Kontrak repository masuk melalui konstruktor agar unit test dapat mengganti penyimpanan. |
-| Model dan layanan | Menyatakan nilai bisnis seperti `PurchaseOrderStatus` dan `UserRole`. Layanan memeriksa peran, aturan transisi, dan kelengkapan input. |
+| Model dan layanan | Menyatakan nilai bisnis seperti `PurchaseStatus` dan `UserRole`. Aplikasi memeriksa peran, aturan transisi, dan kelengkapan input sebelum menyimpan transaksi. |
 | Repository SQLite | Memuat dan menyimpan seluruh kelompok data. Pemeriksaan yang bergantung pada status PO atau saldo terbaru dilakukan pada transaksi SQLite yang sama dengan penyimpanannya. |
 
 Gunakan koneksi dari `openErpDatabase` untuk modul dalam aplikasi. Perintah penerimaan dan penjualan memakai objek transaksi untuk semua operasi di dalam callback. [Transaksi dan versioning sqflite](https://pub.dev/packages/sqflite#transaction)
@@ -50,6 +77,55 @@ flowchart TD
 | Penjualan | Admin memilih gudang sebelum mengisi keranjang. Tampilkan harga, jumlah, dan stok tiap baris. Setelah disimpan, tampilkan nomor transaksi. |
 | Riwayat | Riwayat penjualan memakai filter hari dan menampilkan gudang asal. Riwayat penerimaan memakai rentang tanggal dan filter gudang. |
 
+## Flowchart Purchase Order dan penerimaan
+
+### Membuat dan menyetujui PO
+
+```mermaid
+flowchart LR
+    A(["Pengadaan"]) --> B["Isi pemasok, tanggal,<br/>dan baris barang"]
+    B --> C{"Draf valid?"}
+    C -->|"Tidak"| E["Tampilkan alasan"]
+    E --> B
+    C -->|"Ya"| D["Simpan DRAFT<br/>Pilih Setujui PO"]
+    D --> I{"Draf terbaru dan<br/>master aktif?"}
+    I -->|"Tidak"| K(["Tolak dan buka ulang PO"])
+    I -->|"Ya"| J(["Kunci isi PO<br/>Simpan APPROVED"])
+```
+
+Draf memerlukan satu pemasok aktif, minimal satu produk aktif, kuantitas dan harga beli positif, serta satu baris per produk. Setelah PO disetujui, Pengadaan atau Admin dapat membuka PDF dengan data yang dibekukan saat persetujuan. [FR-08 dan FR-11](prd.md#kebutuhan-fungsional) · [UJI-14 dan UJI-15](pengujian.md#hasil-v2-04-purchase-order)
+
+### Menerima barang dari PO
+
+```mermaid
+flowchart LR
+    A(["Gudang"]) --> B["Pilih PO, gudang, tanggal.<br/>Isi jumlah fisik"]
+    B --> C{"PO, gudang,<br/>dan jumlah valid?"}
+    C -->|"Tidak"| D(["Tolak penerimaan"])
+    C -->|"Ya"| E["Tulis GR, detail, dan mutasi IN<br/>Ubah PO ke COMPLETED"]
+    E --> F{"Penulisan berhasil?"}
+    F -->|"Tidak"| G(["Rollback penerimaan"])
+    F -->|"Ya"| H(["Commit dan tampilkan GR"])
+```
+
+Di dalam transaksi SQLite, repository memastikan status PO masih `APPROVED`, gudang aktif, dan jumlah fisik setiap baris sama dengan jumlah pada PO. Satu PO mendapat paling banyak satu GR. [FR-02 dan FR-09](prd.md#kebutuhan-fungsional) · [UJI-16 sampai UJI-18](pengujian.md#hasil-v2-05-penerimaan-po-dan-stok-per-gudang)
+
+## Flowchart penjualan dan mutasi
+
+```mermaid
+flowchart LR
+    A(["Admin"]) --> B["Pilih gudang<br/>dan isi keranjang"]
+    B --> D{"Produk dan gudang aktif,<br/>jumlah valid, saldo cukup?"}
+    D -->|"Tidak"| E["Tampilkan alasan"]
+    E --> B
+    D -->|"Ya"| F["Tulis penjualan, detail,<br/>dan mutasi OUT"]
+    F --> G{"Penulisan berhasil?"}
+    G -->|"Tidak"| H(["Rollback penjualan"])
+    G -->|"Ya"| I(["Commit dan tampilkan<br/>nomor penjualan"])
+```
+
+Repository membaca ulang gudang, produk, harga saat itu, dan saldo dalam transaksi penyimpanan. Penjualan, ringkasan stok, dan kartu mutasi memakai sumber data yang sama. Saldo tiap produk di satu gudang adalah jumlah `IN` dikurangi jumlah `OUT` dari `stock_movements`. Contoh demo dimulai dengan 10 kopi diterima di Gudang Utama dan 3 kopi terjual dari gudang itu. Saldo 7 ditandai karena berada di bawah minimum 8. [FR-03 sampai FR-05 dan FR-10](prd.md#kebutuhan-fungsional) · [UJI-19 dan UJI-25](pengujian.md#hasil-v2-05-penerimaan-po-dan-stok-per-gudang)
+
 ## Siklus PO dan transaksi
 
 ```mermaid
@@ -65,31 +141,144 @@ stateDiagram-v2
 - **Penjualan.** Baca saldo ledger untuk gudang terpilih dalam transaksi. Jika jumlah jual tersedia, simpan kepala, detail dengan harga jual saat itu, dan satu mutasi `OUT` per baris. Pemeriksaan saldo dan penulisan selesai dalam satu transaksi.
 - **Otorisasi.** Aksi tulis memakai akun sesi aktif dan diperiksa oleh layanan. Simpan hash kata sandi dengan salt. Aplikasi mengakhiri sesi saat keluar, dan akun nonaktif ditolak saat login atau mencoba aksi.
 
-## ERD target
+## ERD aktual SQLite skema 6
+
+ERD mencakup 13 tabel dan 21 relasi foreign key dalam dua bagian. Atribut utama ditampilkan agar jalur foreign key terbaca. PK berarti primary key, FK berarti foreign key, dan UK berarti nilai unik. Garis menuju detail mengikuti jumlah baris pada dokumen yang berhasil disimpan.
+
+### Master dan pengadaan
 
 ```mermaid
 erDiagram
-    CATEGORIES ||--o{ PRODUCTS : mengelompokkan
-    SUPPLIERS ||--o{ PURCHASE_ORDERS : pemasok
-    USERS ||--o{ PURCHASE_ORDERS : membuat
-    PURCHASE_ORDERS ||--|{ PURCHASE_ORDER_ITEMS : memuat
-    PRODUCTS ||--o{ PURCHASE_ORDER_ITEMS : dipesan
-    PURCHASE_ORDERS ||--o| GOODS_RECEIPTS : diterima
-    USERS ||--o{ GOODS_RECEIPTS : mencatat
-    WAREHOUSES ||--o{ GOODS_RECEIPTS : menerima
-    GOODS_RECEIPTS ||--|{ GOODS_RECEIPT_ITEMS : memuat
-    PURCHASE_ORDER_ITEMS ||--o| GOODS_RECEIPT_ITEMS : dicocokkan
-    WAREHOUSES ||--o{ SALES : asal
-    USERS |o--o{ SALES : mencatat
-    SALES ||--|{ SALE_ITEMS : memuat
-    PRODUCTS ||--o{ SALE_ITEMS : dijual
-    PRODUCTS ||--o{ STOCK_MOVEMENTS : bergerak
-    WAREHOUSES ||--o{ STOCK_MOVEMENTS : lokasi
-    GOODS_RECEIPT_ITEMS |o--|| STOCK_MOVEMENTS : asal_masuk
-    SALE_ITEMS |o--|| STOCK_MOVEMENTS : asal_keluar
-    STOCK_RECEIPTS |o--|| STOCK_MOVEMENTS : asal_migrasi
-    PRODUCTS ||--o{ STOCK_RECEIPTS : riwayat_awal
+    direction LR
+    categories |o..o{ products : category_id
+    suppliers ||..o{ purchase_orders : supplier_id
+    users ||..o{ purchase_orders : created_by
+    users |o..o{ purchase_orders : approved_by
+    purchase_orders ||..|{ purchase_order_items : purchase_order_id
+    products ||..o{ purchase_order_items : product_id
+    purchase_orders ||..o| goods_receipts : purchase_order_id
+    users ||..o{ goods_receipts : received_by
+    warehouses ||..o{ goods_receipts : warehouse_id
+    goods_receipts ||..|{ goods_receipt_items : goods_receipt_id
+    purchase_order_items ||..o| goods_receipt_items : purchase_order_item_id
+
+    categories {
+        INTEGER id PK
+        TEXT normalized_name UK
+    }
+    products {
+        INTEGER id PK
+        TEXT sku UK
+        INTEGER category_id FK
+        INTEGER selling_price
+    }
+    suppliers {
+        INTEGER id PK
+        TEXT code UK
+        TEXT name
+    }
+    users {
+        INTEGER id PK
+        TEXT username UK
+        TEXT role
+    }
+    warehouses {
+        INTEGER id PK
+        TEXT code UK
+    }
+    purchase_orders {
+        INTEGER id PK
+        INTEGER supplier_id FK
+        INTEGER created_by FK
+        INTEGER approved_by FK
+        TEXT status
+    }
+    purchase_order_items {
+        INTEGER id PK
+        INTEGER purchase_order_id FK
+        INTEGER product_id FK
+        INTEGER quantity
+        INTEGER unit_price
+    }
+    goods_receipts {
+        INTEGER id PK
+        INTEGER purchase_order_id FK, UK
+        INTEGER warehouse_id FK
+        INTEGER received_by FK
+        INTEGER received_at
+    }
+    goods_receipt_items {
+        INTEGER id PK
+        INTEGER goods_receipt_id FK
+        INTEGER purchase_order_item_id FK, UK
+        INTEGER quantity
+    }
 ```
+
+`approved_by` dapat kosong pada draf. Setiap GR mengacu pada satu PO melalui foreign key unik. Detail GR menunjuk baris dari PO yang sama. Aplikasi menyimpan snapshot pemasok dan barang pada tabel PO agar dokumen lama tetap memakai data saat persetujuan.
+
+### Persediaan dan penjualan
+
+```mermaid
+erDiagram
+    direction LR
+    warehouses ||..o{ sales : warehouse_id
+    users |o..o{ sales : sold_by
+    sales ||..|{ sale_items : sale_id
+    products ||..o{ sale_items : product_id
+    products ||..o{ stock_receipts : product_id
+    products ||..o{ stock_movements : product_id
+    warehouses ||..o{ stock_movements : warehouse_id
+    goods_receipt_items |o..o| stock_movements : goods_receipt_item_id
+    sale_items |o..o| stock_movements : sale_item_id
+    stock_receipts |o..o| stock_movements : legacy_receipt_id
+
+    warehouses {
+        INTEGER id PK
+    }
+    users {
+        INTEGER id PK
+    }
+    products {
+        INTEGER id PK
+        INTEGER minimum_stock
+    }
+    goods_receipt_items {
+        INTEGER id PK
+    }
+    sales {
+        INTEGER id PK
+        INTEGER warehouse_id FK
+        INTEGER sold_by FK
+        INTEGER sold_at
+    }
+    sale_items {
+        INTEGER id PK
+        INTEGER sale_id FK
+        INTEGER product_id FK
+        INTEGER quantity
+        INTEGER unit_price
+    }
+    stock_receipts {
+        INTEGER id PK
+        INTEGER product_id FK
+        INTEGER quantity
+        INTEGER received_at
+    }
+    stock_movements {
+        INTEGER id PK
+        INTEGER product_id FK
+        INTEGER warehouse_id FK
+        TEXT direction
+        INTEGER quantity
+        INTEGER occurred_at
+        INTEGER goods_receipt_item_id FK, UK
+        INTEGER sale_item_id FK, UK
+        INTEGER legacy_receipt_id FK, UK
+    }
+```
+
+Tabel `users`, `products`, `warehouses`, dan `goods_receipt_items` merujuk entitas yang sama dengan bagian pengadaan. Setiap mutasi memiliki tepat satu asal. Mutasi `IN` menunjuk detail GR atau arsip barang masuk lama, sedangkan mutasi `OUT` menunjuk detail penjualan. Setiap asal hanya dapat dipakai satu kali. Aplikasi membuat satu mutasi per detail melalui transaksi yang sama dengan dokumennya.
 
 | Data | Kunci dan batasan |
 | --- | --- |
@@ -102,6 +291,51 @@ erDiagram
 | `stock_receipts` | Arsip penerimaan awal yang dipakai untuk menelusuri mutasi hasil migrasi. |
 
 Aktifkan foreign key dan pertahankan referensi dokumen transaksi. Master yang digunakan dokumen dikelola melalui status aktif. Gunakan satu proyeksi saldo dari `stock_movements` untuk ringkasan, validasi checkout, dan laporan. Filter GR memakai tanggal penerimaan. Riwayat penjualan menyaring waktu transaksi menurut hari lokal dengan rentang awal tanggal hingga awal hari setelah tanggal akhir.
+
+## Class diagram pengadaan
+
+```mermaid
+classDiagram
+    direction LR
+    ChangeNotifier <|-- PurchaseOrdersViewModel
+    PurchaseOrdersViewModel ..> PurchaseOrderRepository : pesan dan setujui
+    PurchaseOrdersViewModel ..> GoodsReceiptRepository : terima PO
+    PurchaseOrderRepository <|.. SqlitePurchaseOrderRepository
+    GoodsReceiptRepository <|.. SqliteGoodsReceiptRepository
+    PurchaseOrderRepository ..> PurchaseOrder : hasil listOrders()
+    PurchaseOrder "1" *-- "1..*" PurchaseLine : lines
+
+    class PurchaseOrdersViewModel {
+        +loadOrders()
+        +saveDraft()
+        +approve()
+        +receive()
+    }
+    class PurchaseOrderRepository {
+        <<interface>>
+        +listOrders()
+        +saveDraft()
+        +approve()
+    }
+    class GoodsReceiptRepository {
+        <<interface>>
+        +listReceipts()
+        +receive()
+    }
+    class PurchaseOrder {
+        +int id
+        +PurchaseStatus status
+        +String number
+        +BigInt total
+    }
+    class PurchaseLine {
+        +int id
+        +PurchaseProduct product
+        +PurchaseItemInput input
+    }
+```
+
+Diagram memperlihatkan pewarisan `ChangeNotifier`, implementasi antarmuka repository, dan komposisi dokumen PO dengan baris barangnya. ViewModel menerima repository dari konstruktor, sehingga pengujian dapat memasukkan implementasi pengganti. [ViewModel](../../lib/src/purchase_orders_view_model.dart) · [Model PO](../../lib/src/purchase_order.dart) · [Repository penerimaan](../../lib/src/goods_receipt_database.dart)
 
 ## Migrasi dari database lama
 
