@@ -1,0 +1,248 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mini_erp_toko/src/erp_database.dart';
+import 'package:mini_erp_toko/src/inventory.dart';
+import 'package:mini_erp_toko/src/sales.dart';
+import 'package:path/path.dart' as path;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  late Database database;
+  late SqliteInventoryRepository repository;
+
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  setUp(() async {
+    database = await openErpDatabase(databasePath: inMemoryDatabasePath);
+    repository = SqliteInventoryRepository(() async => database);
+  });
+
+  tearDown(() => database.close());
+
+  Future<int> seedStock(
+    String sku,
+    String name,
+    int price,
+    int quantity,
+  ) async {
+    await repository.addProduct(sku: sku, name: name, sellingPrice: price);
+    final stock = await repository.listStock();
+    final productId = stock
+        .singleWhere((row) => row.product.sku == sku)
+        .product
+        .id;
+    await repository.receiveStock(productId: productId, quantity: quantity);
+    return productId;
+  }
+
+  Future<Map<int, StockBalance>> stockByProduct() async => {
+    for (final row in await repository.listStock()) row.product.id: row,
+  };
+
+  test(
+    'UJI-05 menyimpan dua detail penjualan dan menghitung sisa tiap produk',
+    () async {
+      final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 6);
+      await repository.receiveStock(productId: coffee, quantity: 4);
+      final sugar = await seedStock('GULA-01', 'Gula', 5000, 8);
+
+      final sale = await repository.saveSale([
+        SaleItemInput(productId: coffee, quantity: 3),
+        SaleItemInput(productId: sugar, quantity: 2),
+      ]);
+
+      expect(sale.total, BigInt.from(46000));
+      final header = (await database.query('sales')).single;
+      expect(header['id'], sale.id);
+      expect(header['sold_at'], sale.soldAt.millisecondsSinceEpoch);
+      expect(await database.query('sale_items'), hasLength(2));
+      final initial = await stockByProduct();
+      expect(initial[coffee]!.received, 10);
+      expect(initial[coffee]!.sold, 3);
+      expect(initial[coffee]!.available, 7);
+      expect(initial[sugar]!.available, 6);
+
+      await repository.saveSale([
+        SaleItemInput(productId: coffee, quantity: 1),
+      ]);
+      final updated = (await stockByProduct())[coffee]!;
+      expect(updated.received, 10);
+      expect(updated.sold, 4);
+      expect(updated.available, 6);
+    },
+  );
+
+  test('UJI-06 menggabungkan SKU yang sama dan menerima stok pas', () async {
+    final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 7);
+
+    await expectLater(
+      repository.saveSale([
+        SaleItemInput(productId: coffee, quantity: 3),
+        SaleItemInput(productId: coffee, quantity: 5),
+      ]),
+      throwsA(isA<ErpInputException>()),
+    );
+    expect((await stockByProduct())[coffee]!.available, 7);
+
+    final sale = await repository.saveSale([
+      SaleItemInput(productId: coffee, quantity: 3),
+      SaleItemInput(productId: coffee, quantity: 4),
+    ]);
+    expect(sale.items.single.quantity, 7);
+    expect((await database.query('sale_items')).single['quantity'], 7);
+    expect((await stockByProduct())[coffee]!.available, 0);
+  });
+
+  test(
+    'UJI-07 menolak seluruh penjualan saat satu produk kekurangan stok',
+    () async {
+      final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 10);
+      final sugar = await seedStock('GULA-01', 'Gula', 5000, 2);
+      await expectLater(
+        repository.saveSale([
+          SaleItemInput(productId: coffee, quantity: 1),
+          SaleItemInput(productId: sugar, quantity: 3),
+        ]),
+        throwsA(
+          isA<ErpInputException>().having(
+            (error) => error.message,
+            'message',
+            contains('Gula'),
+          ),
+        ),
+      );
+      final stock = await stockByProduct();
+      expect(stock[coffee]!.available, 10);
+      expect(stock[sugar]!.available, 2);
+      expect(await database.query('sales'), isEmpty);
+      expect(await database.query('sale_items'), isEmpty);
+    },
+  );
+
+  test('UJI-08 melakukan rollback jika penulisan detail kedua gagal', () async {
+    final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 10);
+    final sugar = await seedStock('GULA-01', 'Gula', 5000, 2);
+    await database.execute('''
+      CREATE TRIGGER fail_second_detail BEFORE INSERT ON sale_items
+      WHEN NEW.product_id = $sugar
+      BEGIN
+        SELECT RAISE(ABORT, 'simulasi kegagalan penyimpanan detail');
+      END
+    ''');
+
+    await expectLater(
+      repository.saveSale([
+        SaleItemInput(productId: coffee, quantity: 1),
+        SaleItemInput(productId: sugar, quantity: 1),
+      ]),
+      throwsA(isA<DatabaseException>()),
+    );
+    expect(await database.query('sales'), isEmpty);
+    expect(await database.query('sale_items'), isEmpty);
+    final stock = await stockByProduct();
+    expect(stock[coffee]!.available, 10);
+    expect(stock[sugar]!.available, 2);
+  });
+
+  test(
+    'UJI-09 harga satuan tersimpan mengikuti harga saat penjualan',
+    () async {
+      final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 2);
+      final items = [SaleItemInput(productId: coffee, quantity: 1)];
+      await repository.saveSale(items);
+      await repository.updateProduct(
+        productId: coffee,
+        name: 'Kopi Bubuk',
+        sellingPrice: 15000,
+      );
+      await repository.saveSale(items);
+
+      final details = await database.query('sale_items', orderBy: 'id');
+      expect(details.map((row) => row['unit_price']), [12000, 15000]);
+    },
+  );
+
+  test('dua transaksi bersamaan tidak dapat menjual stok yang sama', () async {
+    final coffee = await seedStock('KOPI-01', 'Kopi Bubuk', 12000, 5);
+    final items = [SaleItemInput(productId: coffee, quantity: 4)];
+
+    Future<bool> save() async {
+      try {
+        await repository.saveSale(items);
+        return true;
+      } on ErpInputException {
+        return false;
+      }
+    }
+
+    expect(await Future.wait([save(), save()]), unorderedEquals([true, false]));
+    expect(await database.query('sales'), hasLength(1));
+    expect((await stockByProduct())[coffee]!.available, 1);
+  });
+
+  test('migrasi SQLite versi 1 mempertahankan produk dan barang masuk', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'mini_erp_migration_',
+    );
+    final file = path.join(directory.path, 'legacy.db');
+    addTearDown(() async {
+      await deleteDatabase(file);
+      await directory.delete();
+    });
+    final legacy = await openDatabase(
+      file,
+      version: 1,
+      onCreate: (db, _) async {
+        await db.execute('''
+          CREATE TABLE products (
+            id INTEGER PRIMARY KEY,
+            sku TEXT NOT NULL UNIQUE CHECK (length(trim(sku)) > 0),
+            name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+            selling_price INTEGER NOT NULL CHECK (selling_price > 0)
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE stock_receipts (
+            id INTEGER PRIMARY KEY,
+            product_id INTEGER NOT NULL REFERENCES products(id),
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            received_at INTEGER NOT NULL
+          )
+        ''');
+        await db.execute(
+          'CREATE INDEX stock_receipts_by_product ON stock_receipts(product_id)',
+        );
+      },
+    );
+    try {
+      await legacy.insert('products', {
+        'id': 17,
+        'sku': 'BISKUIT-01',
+        'name': 'Biskuit',
+        'selling_price': 10000,
+      });
+      await legacy.insert('stock_receipts', {
+        'product_id': 17,
+        'quantity': 5,
+        'received_at': 1,
+      });
+    } finally {
+      await legacy.close();
+    }
+
+    final upgraded = await openErpDatabase(databasePath: file);
+    addTearDown(upgraded.close);
+    final migrated = SqliteInventoryRepository(() async => upgraded);
+    final stock = (await migrated.listStock()).single;
+    expect(await upgraded.getVersion(), 2);
+    expect(stock.product.id, 17);
+    expect(stock.product.sku, 'BISKUIT-01');
+    expect(stock.available, 5);
+    await migrated.saveSale([const SaleItemInput(productId: 17, quantity: 2)]);
+    expect((await migrated.listStock()).single.available, 3);
+  });
+}

@@ -135,11 +135,13 @@ class SaveDialog extends StatefulWidget {
     required this.title,
     required this.fields,
     required this.onSave,
+    this.submitLabel = 'Simpan',
   });
 
   final String title;
   final List<Widget> fields;
   final Future<void> Function() onSave;
+  final String submitLabel;
 
   @override
   State<SaveDialog> createState() => _SaveDialogState();
@@ -206,7 +208,7 @@ class _SaveDialogState extends State<SaveDialog> {
           ),
           FilledButton(
             onPressed: _saving ? null : _submit,
-            child: Text(_saving ? 'Menyimpan…' : 'Simpan'),
+            child: Text(_saving ? 'Menyimpan…' : widget.submitLabel),
           ),
         ],
       ),
