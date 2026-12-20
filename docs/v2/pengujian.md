@@ -42,7 +42,7 @@ Baseline versi awal adalah **36,34 FP** dari 46 CFP dan 14 RCAF. Susun ulang pen
 
 Setelah fitur stabil, catat fungsi, tingkat kompleksitas, bobot CFP dan alasan RCAF. Hitung `FP = CFP × (0,65 + 0,01 × RCAF)`. Simpan nilai bersama commit yang menjadi dasar pengukuran.
 
-Analisis Understand 2.6 masih menunggu akses alat atau keputusan dosen tentang pengganti. Catat sumber metrik yang tersedia seperti `flutter analyze`, jumlah baris sumber, dan cakupan tes. [Status Understand 2.6](https://github.com/fahmief/mini-erp-flutter/issues/2)
+Understand Build 1270 terpasang dalam mode Demo. CLI menolak Dart saat memilih bahasa proyek. Hasil `flutter analyze`, jumlah baris sumber, dan cakupan tes tersedia untuk didiskusikan dengan dosen sebagai pengganti. [Laporan pertemuan 14](demo-pertemuan-14.md#3-understand-26-dan-analisis-kode) · [Status Understand 2.6](https://github.com/fahmief/mini-erp-flutter/issues/2)
 
 ## Bukti tiap tahap
 
@@ -92,3 +92,5 @@ Pada 14 Desember 2026, `flutter analyze --no-pub` selesai tanpa temuan dan 28 te
 Uji perubahan snapshot pada UJI-15 mencakup data dokumen. Pencetakan PDF dijadwalkan pada V2-06.
 
 Tiga skenario integrasi lulus pada emulator Android API 24 x86_64. Skenario mencakup alur PO, regresi login, dan regresi penjualan serta riwayat. Alur PO juga lulus saat diulang pada kode akhir. APK debug berhasil dipasang dan dibuka pada emulator uji. [Log pengujian](bukti/purchase-order.txt)
+
+Perhitungan Function Point untuk versi V2-04, hasil cakupan uji lokal, dan status Understand 2.6 tersedia di [laporan demo pertemuan 14](demo-pertemuan-14.md).
