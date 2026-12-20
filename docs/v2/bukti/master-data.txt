@@ -1,0 +1,77 @@
+Master Data Flutter
+Commit aplikasi ef2360c6eddfaf5cfe3f00c6d91b0f2418ce12d1
+Flutter 3.50.2 • channel [user-branch] • https://github.com/flutter/flutter.git
+Framework • revision 7ba05ddf9b (3 days ago) • 2026-12-04 15:16:04 -0800
+Engine • hash 30b324ad2b91dcbebcffcb12b29235730e06170e (revision 243fd89367) (4 days ago) • 2026-12-02 22:13:26.000Z
+Tools • Dart 3.14.2 • DevTools 2.61.0
+
+flutter analyze --no-pub
+Analyzing sumber...
+No issues found! (ran in 4.5s)
+flutter test --no-pub --reporter expanded
+00:00 +0: loading test/inventory_repository_test.dart
+00:00 +0: test/inventory_repository_test.dart: (setUpAll)
+00:00 +0: test/inventory_repository_test.dart: UJI-01 menolak SKU yang sama setelah normalisasi
+00:00 +1: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:00 +2: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:00 +3: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:00 +4: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:00 +5: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:00 +6: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:00 +7: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:02 +8: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:02 +9: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:02 +10: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:02 +11: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:02 +12: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:02 +13: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:02 +14: test/sales_history_test.dart: riwayat membuka detail harga lama dan berpindah tanggal
+00:02 +15: test/sales_history_test.dart: riwayat membuka detail harga lama dan berpindah tanggal
+00:02 +16: test/sales_history_test.dart: riwayat membuka detail harga lama dan berpindah tanggal
+00:03 +17: test/sales_history_test.dart: riwayat membuka detail harga lama dan berpindah tanggal
+00:04 +18: test/sales_page_test.dart: keranjang menggabungkan produk dan mencegah simpan ganda
+00:04 +19: test/sales_page_test.dart: keranjang menggabungkan produk dan mencegah simpan ganda
+00:05 +20: All tests passed!
+
+Mini_ERP_Test_API_24 / Android 7.0 / API 24 / x86_64
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/master_data_android_test.dart
+00:00 +0: loading integration_test/master_data_android_test.dart
+Running Gradle task 'assembleDebug'...                             12.3s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           3.0s
+00:00 +0: UJI-12 dan UJI-23 Master Data berfungsi setelah upgrade v2
+00:19 +1: (tearDownAll)
+00:19 +1: All tests passed!
+flutter test --no-pub --reporter expanded -d emulator-5560 integration_test/inventory_android_test.dart
+00:00 +0: loading integration_test/inventory_android_test.dart
+Running Gradle task 'assembleDebug'...                             11.6s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           3.4s
+00:00 +0: Penjualan dan riwayat tetap tersedia setelah SQLite dibuka ulang
+00:17 +1: (tearDownAll)
+00:18 +1: All tests passed!
+flutter build apk --debug --no-pub
+Running Gradle task 'assembleDebug'...                             40.4s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+
+Verifikasi APK reguler di emulator uji
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.example.mini_erp_toko/.MainActivity }
+Status: ok
+Activity: com.example.mini_erp_toko/.MainActivity
+ThisTime: 2716
+TotalTime: 2716
+WaitTime: 2724
+Complete
+Sumber Pangan Uji SUP-UJI-V2
+Starting: Intent { cmp=com.example.mini_erp_toko/.MainActivity }
+Status: ok
+Activity: com.example.mini_erp_toko/.MainActivity
+ThisTime: 2599
+TotalTime: 2599
+WaitTime: 2606
+Complete
+Sumber Pangan Uji SUP-UJI-V2
+/data/local/tmp/master-data-android.png: 1 file pulled, 0 skipped. 48.9 MB/s (82289 bytes in 0.002s)
+SHA256 mini-erp-master-data.apk 8C9188D016583266100692C453F667B8113421A687C450CACFA04730AE3EF68B

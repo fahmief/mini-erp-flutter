@@ -3,6 +3,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mini_erp_toko/main.dart';
 import 'package:mini_erp_toko/src/erp_database.dart';
+import 'package:mini_erp_toko/src/master_data_database.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
@@ -24,7 +25,13 @@ void main() {
 
       final repository = SqliteInventoryRepository(() async => database);
       await tester.pumpWidget(
-        MiniErpApp(repository: repository, salesRepository: repository),
+        MiniErpApp(
+          repository: repository,
+          salesRepository: repository,
+          masterDataRepository: SqliteMasterDataRepository(
+            () async => database,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tambah produk'));
@@ -138,7 +145,13 @@ void main() {
         expect(detail['unit_price'], 12000);
 
         await tester.pumpWidget(
-          MiniErpApp(repository: repository, salesRepository: repository),
+          MiniErpApp(
+            repository: repository,
+            salesRepository: repository,
+            masterDataRepository: SqliteMasterDataRepository(
+              () async => reopened,
+            ),
+          ),
         );
         await tester.pumpAndSettle();
         await selectTab('Riwayat');

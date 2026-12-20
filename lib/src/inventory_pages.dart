@@ -59,9 +59,19 @@ class _ProductsPageState extends State<ProductsPage> {
           for (final product in products)
             Card(
               child: ListTile(
+                isThreeLine: true,
                 title: Text(product.name),
-                subtitle: Text(
-                  '${product.sku} · ${rupiah(product.sellingPrice)}',
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${product.sku} · ${rupiah(product.sellingPrice)}'),
+                    Text(
+                      '${product.categoryName} · ${product.unit}'
+                      ' · Stok minimum ${product.minimumStock}'
+                      '${product.isActive ? '' : ' · Nonaktif'}',
+                    ),
+                  ],
                 ),
                 trailing: IconButton(
                   tooltip: 'Ubah ${product.name}',
@@ -102,7 +112,9 @@ class StockPage extends StatelessWidget {
                 isThreeLine: true,
                 title: Text(balance.product.name),
                 subtitle: Text(
-                  '${balance.product.sku}\nMasuk ${balance.received} · Terjual ${balance.sold}',
+                  '${balance.product.sku}'
+                  '${balance.product.isActive ? '' : ' · Nonaktif'}'
+                  '\nMasuk ${balance.received} · Terjual ${balance.sold}',
                 ),
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(

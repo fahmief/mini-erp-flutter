@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'inventory.dart';
 import 'inventory_view_model.dart';
+import 'master_data.dart';
 
 class ProductDialog extends StatefulWidget {
   const ProductDialog({super.key, required this.model, this.product});
@@ -19,12 +20,31 @@ class _ProductDialogState extends State<ProductDialog> {
   late final _price = TextEditingController(
     text: widget.product?.sellingPrice.toString(),
   );
+  late final _unit = TextEditingController(
+    text: widget.product?.unit ?? defaultProductUnit,
+  );
+  late final _minimumStock = TextEditingController(
+    text: (widget.product?.minimumStock ?? 0).toString(),
+  );
+  late final _categories = [
+    for (final category in widget.model.categories)
+      if (category.isActive || category.id == widget.product?.categoryId)
+        category,
+  ];
+  late int? _categoryId =
+      widget.product?.categoryId ??
+      (_categories.any((category) => category.id == defaultProductCategoryId)
+          ? defaultProductCategoryId
+          : _categories.firstOrNull?.id);
+  late bool _isActive = widget.product?.isActive ?? true;
 
   @override
   void dispose() {
     _sku.dispose();
     _name.dispose();
     _price.dispose();
+    _unit.dispose();
+    _minimumStock.dispose();
     super.dispose();
   }
 
@@ -38,6 +58,10 @@ class _ProductDialogState extends State<ProductDialog> {
         sku: _sku.text,
         name: _name.text,
         sellingPrice: int.parse(_price.text.trim()),
+        categoryId: _categoryId!,
+        unit: _unit.text,
+        minimumStock: int.parse(_minimumStock.text.trim()),
+        isActive: _isActive,
       ),
       fields: [
         TextFormField(
@@ -46,14 +70,16 @@ class _ProductDialogState extends State<ProductDialog> {
           readOnly: editing,
           textCapitalization: TextCapitalization.characters,
           decoration: const InputDecoration(labelText: 'SKU'),
-          validator: (value) => _required(value, 'Masukkan SKU produk.'),
+          validator: (value) =>
+              requiredFieldError(value, 'Masukkan SKU produk.'),
           textInputAction: TextInputAction.next,
         ),
         TextFormField(
           key: const ValueKey('product-name'),
           controller: _name,
           decoration: const InputDecoration(labelText: 'Nama produk'),
-          validator: (value) => _required(value, 'Masukkan nama produk.'),
+          validator: (value) =>
+              requiredFieldError(value, 'Masukkan nama produk.'),
           textInputAction: TextInputAction.next,
         ),
         TextFormField(
@@ -63,6 +89,61 @@ class _ProductDialogState extends State<ProductDialog> {
           decoration: const InputDecoration(labelText: 'Harga jual (Rp)'),
           validator: (value) => positiveIntegerError(value, 'Harga'),
         ),
+        DropdownButtonFormField<int>(
+          key: const ValueKey('product-category'),
+          initialValue: _categoryId,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: 'Kategori',
+            helperText: _categories.isEmpty
+                ? 'Tambahkan kategori aktif dari Master data.'
+                : null,
+          ),
+          items: [
+            for (final category in _categories)
+              DropdownMenuItem(
+                value: category.id,
+                child: Text(
+                  category.isActive
+                      ? category.name
+                      : '${category.name} (nonaktif)',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: _categories.isEmpty
+              ? null
+              : (id) => setState(() => _categoryId = id),
+          validator: (id) => id == null ? 'Pilih kategori.' : null,
+        ),
+        TextFormField(
+          key: const ValueKey('product-unit'),
+          controller: _unit,
+          decoration: const InputDecoration(labelText: 'Satuan'),
+          validator: (value) => requiredFieldError(value, 'Masukkan satuan.'),
+          textInputAction: TextInputAction.next,
+        ),
+        TextFormField(
+          key: const ValueKey('product-minimum-stock'),
+          controller: _minimumStock,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Stok minimum'),
+          validator: (value) {
+            final minimum = int.tryParse(value?.trim() ?? '', radix: 10);
+            if (minimum == null || minimum < 0) {
+              return 'Stok minimum harus berupa bilangan bulat nol atau lebih.';
+            }
+            return null;
+          },
+        ),
+        if (editing)
+          SwitchListTile(
+            key: const ValueKey('product-active'),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Produk aktif'),
+            value: _isActive,
+            onChanged: (value) => setState(() => _isActive = value),
+          ),
       ],
     );
   }
@@ -216,7 +297,7 @@ class _SaveDialogState extends State<SaveDialog> {
   }
 }
 
-String? _required(String? value, String message) {
+String? requiredFieldError(String? value, String message) {
   return value == null || value.trim().isEmpty ? message : null;
 }
 

@@ -2,6 +2,8 @@ import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
 import 'inventory.dart';
+import 'master_data.dart';
+import 'master_data_database.dart';
 import 'sales.dart';
 
 Future<Database> openErpDatabase({String? databasePath}) async {
@@ -9,7 +11,7 @@ Future<Database> openErpDatabase({String? databasePath}) async {
       databasePath ?? path.join(await getDatabasesPath(), 'mini_erp.db');
   return openDatabase(
     filename,
-    version: 2,
+    version: 3,
     onConfigure: (database) => database.execute('PRAGMA foreign_keys = ON'),
     onCreate: (database, _) async {
       await database.execute('''
@@ -32,9 +34,11 @@ Future<Database> openErpDatabase({String? databasePath}) async {
         CREATE INDEX stock_receipts_by_product ON stock_receipts(product_id)
       ''');
       await _createSalesTables(database);
+      await addMasterDataSchema(database);
     },
     onUpgrade: (database, oldVersion, _) async {
       if (oldVersion < 2) await _createSalesTables(database);
+      if (oldVersion < 3) await addMasterDataSchema(database);
     },
   );
 }
@@ -83,10 +87,11 @@ class SqliteInventoryRepository
 
   Future<List<StockBalance>> _readStock(DatabaseExecutor database) async {
     final rows = await database.rawQuery('''
-      SELECT p.id, p.sku, p.name, p.selling_price,
+      SELECT $_productColumns,
              COALESCE(r.received, 0) AS received,
              COALESCE(s.sold, 0) AS sold
       FROM products p
+      LEFT JOIN categories c ON c.id = p.category_id
       LEFT JOIN (
         SELECT product_id, SUM(quantity) AS received
         FROM stock_receipts
@@ -114,18 +119,32 @@ class SqliteInventoryRepository
     required String sku,
     required String name,
     required int sellingPrice,
+    int categoryId = defaultProductCategoryId,
+    String unit = defaultProductUnit,
+    int minimumStock = 0,
   }) async {
     final normalizedSku = sku.trim().toUpperCase();
     if (normalizedSku.isEmpty) {
       throw const ErpInputException('Masukkan SKU produk.');
     }
-    _validateProduct(name, sellingPrice);
+    _validateProduct(
+      name,
+      sellingPrice,
+      unit: unit,
+      minimumStock: minimumStock,
+    );
     final database = await _database();
     try {
-      await database.insert('products', {
-        'sku': normalizedSku,
-        'name': name.trim(),
-        'selling_price': sellingPrice,
+      await database.transaction((transaction) async {
+        await _requireActiveCategory(transaction, categoryId);
+        await transaction.insert('products', {
+          'sku': normalizedSku,
+          'name': name.trim(),
+          'selling_price': sellingPrice,
+          'category_id': categoryId,
+          'unit': unit.trim(),
+          'minimum_stock': minimumStock,
+        });
       });
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
@@ -140,16 +159,45 @@ class SqliteInventoryRepository
     required int productId,
     required String name,
     required int sellingPrice,
+    int? categoryId,
+    String? unit,
+    int? minimumStock,
+    bool? isActive,
   }) async {
-    _validateProduct(name, sellingPrice);
-    final database = await _database();
-    final updated = await database.update(
-      'products',
-      {'name': name.trim(), 'selling_price': sellingPrice},
-      where: 'id = ?',
-      whereArgs: [productId],
+    _validateProduct(
+      name,
+      sellingPrice,
+      unit: unit,
+      minimumStock: minimumStock,
     );
-    if (updated == 0) throw const ErpInputException('Produk tidak ditemukan.');
+    final database = await _database();
+    await database.transaction((transaction) async {
+      final products = await transaction.query(
+        'products',
+        columns: ['category_id'],
+        where: 'id = ?',
+        whereArgs: [productId],
+      );
+      if (products.isEmpty) {
+        throw const ErpInputException('Produk tidak ditemukan.');
+      }
+      if (categoryId != null && categoryId != products.single['category_id']) {
+        await _requireActiveCategory(transaction, categoryId);
+      }
+      await transaction.update(
+        'products',
+        {
+          'name': name.trim(),
+          'selling_price': sellingPrice,
+          'category_id': ?categoryId,
+          'unit': ?unit?.trim(),
+          'minimum_stock': ?minimumStock,
+          if (isActive != null) 'is_active': isActive ? 1 : 0,
+        },
+        where: 'id = ?',
+        whereArgs: [productId],
+      );
+    });
   }
 
   @override
@@ -164,13 +212,16 @@ class SqliteInventoryRepository
     await database.transaction((transaction) async {
       final product = await transaction.query(
         'products',
-        columns: ['id'],
+        columns: ['name', 'is_active'],
         where: 'id = ?',
         whereArgs: [productId],
         limit: 1,
       );
       if (product.isEmpty) {
         throw const ErpInputException('Produk tidak ditemukan.');
+      }
+      if (product.single['is_active'] != 1) {
+        throw ErpInputException('Produk ${product.single['name']} nonaktif.');
       }
       await transaction.insert('stock_receipts', {
         'product_id': productId,
@@ -210,6 +261,9 @@ class SqliteInventoryRepository
         if (balance == null) {
           throw const ErpInputException('Produk tidak ditemukan.');
         }
+        if (!balance.product.isActive) {
+          throw ErpInputException('Produk ${balance.product.name} nonaktif.');
+        }
         if (entry.value > BigInt.from(balance.available)) {
           throw ErpInputException(
             'Stok ${balance.product.name} kurang. Tersedia ${balance.available} unit.',
@@ -247,11 +301,12 @@ class SqliteInventoryRepository
     final database = await _database();
     final rows = await database.rawQuery(
       '''
-      SELECT s.id AS sale_id, s.sold_at, p.id, p.sku, p.name, p.selling_price,
+      SELECT s.id AS sale_id, s.sold_at, $_productColumns,
              i.quantity, i.unit_price
       FROM sales s
       JOIN sale_items i ON i.sale_id = s.id
       JOIN products p ON p.id = i.product_id
+      LEFT JOIN categories c ON c.id = p.category_id
       WHERE s.sold_at >= ? AND s.sold_at < ?
       ORDER BY s.sold_at DESC, s.id DESC, i.id
       ''',
@@ -285,15 +340,46 @@ class SqliteInventoryRepository
     ];
   }
 
-  void _validateProduct(String name, int sellingPrice) {
+  void _validateProduct(
+    String name,
+    int sellingPrice, {
+    String? unit,
+    int? minimumStock,
+  }) {
     if (name.trim().isEmpty) {
       throw const ErpInputException('Masukkan nama produk.');
     }
     if (sellingPrice <= 0) {
       throw const ErpInputException('Harga harus lebih dari nol.');
     }
+    if (unit != null && unit.trim().isEmpty) {
+      throw const ErpInputException('Masukkan satuan produk.');
+    }
+    if (minimumStock != null && minimumStock < 0) {
+      throw const ErpInputException('Stok minimum harus nol atau lebih.');
+    }
   }
 }
+
+Future<void> _requireActiveCategory(
+  DatabaseExecutor database,
+  int categoryId,
+) async {
+  final categories = await database.query(
+    'categories',
+    columns: ['id'],
+    where: 'id = ? AND is_active = 1',
+    whereArgs: [categoryId],
+  );
+  if (categories.isEmpty) {
+    throw const ErpInputException('Pilih kategori yang aktif.');
+  }
+}
+
+const _productColumns = '''
+  p.id, p.sku, p.name, p.selling_price, p.category_id, p.unit,
+  p.minimum_stock, p.is_active, c.name AS category_name
+''';
 
 Product _productFromRow(Map<String, Object?> row) {
   return Product(
@@ -301,5 +387,10 @@ Product _productFromRow(Map<String, Object?> row) {
     sku: row['sku'] as String,
     name: row['name'] as String,
     sellingPrice: row['selling_price'] as int,
+    categoryId: row['category_id'] as int? ?? defaultProductCategoryId,
+    categoryName: row['category_name'] as String? ?? defaultProductCategoryName,
+    unit: row['unit'] as String,
+    minimumStock: row['minimum_stock'] as int,
+    isActive: row['is_active'] == 1,
   );
 }
