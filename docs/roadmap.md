@@ -1,5 +1,7 @@
 # Roadmap dan Alur GitHub
 
+Backlog di bawah sudah tersedia sebagai [delapan issue proyek](https://github.com/fahmief/mini-erp-flutter/issues).
+
 ## Milestone
 
 | Tahap | Pekerjaan | Hasil yang bisa ditinjau |

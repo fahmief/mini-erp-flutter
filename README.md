@@ -2,7 +2,21 @@
 
 Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Satu operator toko memakai aplikasi Flutter di Android untuk mencatat barang masuk dan penjualan, lalu memeriksa sisa stok dan riwayat transaksi.
 
-**Status proyek** · Draf perencanaan.
+**Status proyek** · Tahap persediaan awal. Produk dapat ditambah, dicari, dan diubah. Penerimaan barang dan sisa stok tersimpan di SQLite. Penjualan dan riwayat masuk tahap berikutnya.
+
+## Menjalankan aplikasi
+
+Gunakan Flutter 3.50.2, Android SDK Platform 36, dan Android NDK 28.2.13676358. Jalankan perintah berikut dari folder proyek dengan emulator atau perangkat Android yang terhubung. Sesuaikan ID perangkat dengan hasil `flutter devices`.
+
+```powershell
+flutter pub get
+flutter devices
+flutter run -d emulator-5560
+```
+
+Di aplikasi, tambah produk dari tab **Produk**, lalu buka tab **Stok** untuk mencatat barang masuk. Jalankan `flutter analyze` dan `flutter test` untuk mengulang pemeriksaan lokal. Langkah uji pada emulator ada di [rencana pengujian](docs/pengujian.md).
+
+`flutter build apk --debug` menghasilkan `build/app/outputs/flutter-apk/app-debug.apk`.
 
 ## Alur demo MVP
 
@@ -22,6 +36,6 @@ Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Satu operator toko mem
 | [Roadmap dan alur GitHub](docs/roadmap.md) | Milestone, backlog issue, dan cara mencatat progres |
 | [Panduan agen](AGENTS.md) | Rujukan kerja untuk coding agent di repo |
 
-## Prioritas sebelum implementasi
+## Progres di GitHub
 
-Bahas alur demo dan kriteria penerimaan untuk mengunci MVP. Cek kesesuaian dengan rubrik dan kompatibilitas Understand 2.6 terhadap Dart sejak awal. Siapkan Flutter Android dan gunakan dokumen ini sebagai commit pertama. Langkah per tahap ada di [roadmap](docs/roadmap.md).
+Lihat [issue proyek](https://github.com/fahmief/mini-erp-flutter/issues) untuk pekerjaan, bukti uji, dan status analisis Understand 2.6. Langkah per tahap ada di [roadmap](docs/roadmap.md).

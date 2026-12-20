@@ -49,6 +49,8 @@ Nilai 0–5 berikut merupakan estimasi desain awal terhadap faktor pada slide 12
 
 SciTools tidak mencantumkan Dart dalam daftar bahasa yang didokumentasikan saat ini. Kompatibilitas build 2.6 yang tersedia untuk kelas perlu diperiksa langsung bersama akses installer dan lisensinya. [Daftar bahasa SciTools Understand](https://documentation.scitools.com/help/getting-started/supported-languages.html)
 
+Percobaan menunggu build Understand 2.6 yang dipakai kelas. Gunakan [InventoryViewModel](../lib/src/inventory_view_model.dart) sebagai contoh berkas Dart dengan kelas, metode, dan percabangan. Catat temuan di [issue evaluasi Understand](https://github.com/fahmief/mini-erp-flutter/issues/2).
+
 1. Coba buat proyek analisis untuk satu berkas `.dart` yang berisi kelas, metode, dan satu percabangan. Gunakan berkas latihan atau contoh kecil.
 2. Periksa apakah Understand mengenali Dart, mengindeks kelas dan metode, serta memberikan metrik untuk kode Dart itu sendiri. Catat build, berkas yang dicoba, hasil, dan tangkapan layar.
 3. Jika Dart gagal dikenali atau metrik Dart tidak tersedia, bawa bukti tersebut ke dosen untuk menyepakati alat dan metrik pengganti. Catat keputusan di issue evaluasi. `flutter analyze` tetap dipakai sebagai pemeriksaan statis tambahan.
@@ -56,7 +58,7 @@ SciTools tidak mencantumkan Dart dalam daftar bahasa yang didokumentasikan saat 
 
 ## Skenario uji Flutter
 
-Status awal semua skenario adalah **belum dijalankan**. Jalankan unit test dan widget test dengan `flutter test`. Uji integrasi yang membuka SQLite dijalankan di Android dengan `integration_test`. Gunakan database uji berisi data fiktif. [Jenis pengujian Flutter](https://docs.flutter.dev/testing/overview) · [Integration test](https://docs.flutter.dev/testing/integration-tests)
+Jalankan unit test, widget test, dan tes repository SQLite pada komputer pengembang dengan `flutter test`. Uji integrasi yang memakai plugin SQLite Android dijalankan dengan `integration_test`. Gunakan database uji berisi data fiktif. [Jenis pengujian Flutter](https://docs.flutter.dev/testing/overview) · [Integration test](https://docs.flutter.dev/testing/integration-tests)
 
 | ID | Fitur | Jenis | Skenario dan hasil yang diharapkan |
 | --- | --- | --- | --- |
@@ -73,6 +75,20 @@ Status awal semua skenario adalah **belum dijalankan**. Jalankan unit test dan w
 | UJI-11 | FR-05 | Integrasi | Siapkan dua transaksi pada dua hari yang berurutan menurut zona waktu perangkat. Saat operator memilih salah satu tanggal, riwayat menampilkan transaksi pada tanggal tersebut. |
 
 Untuk setiap eksekusi, catat ID skenario, tanggal, commit, perangkat atau emulator, data awal, hasil aktual, status lulus atau gagal, serta tautan log atau tangkapan layar. Untuk perbaikan, hubungkan issue atau PR dengan skenario yang gagal dan simpan hasil uji ulang.
+
+### Hasil tahap persediaan
+
+Pada 7 Desember 2026, `flutter analyze` selesai tanpa temuan dan keenam tes lokal lulus di Windows dengan Flutter 3.50.2. UJI-01 sampai UJI-04 mencakup penolakan SKU duplikat, pencarian dan hasil kosong, validasi input penerimaan, dan kenaikan stok. Tes tambahan lulus untuk perubahan nama dan harga serta penolakan jumlah masuk nol di repository.
+
+Skenario Android lulus pada emulator API 24 x86_64. Dari tampilan aplikasi, `kopi-01` tersimpan sebagai `KOPI-01` dengan harga Rp12.000. Penerimaan 10 unit mengubah tampilan stok dari 0 ke 10. Setelah database SQLite dibuka ulang, SKU dan stok 10 unit tetap terbaca.
+
+APK debug reguler juga berhasil dipasang dan dibuka ke layar Produk pada emulator yang sama.
+
+Untuk mengulang, sesuaikan ID emulator dengan keluaran `flutter devices`.
+
+```powershell
+flutter test integration_test/inventory_android_test.dart -d emulator-5560
+```
 
 ## Materi kuliah
 
