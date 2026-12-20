@@ -1,0 +1,37 @@
+Commit d5fa169019fd651717bf90778322f85ccde746e0
+Flutter 3.50.2 • channel [user-branch] • https://github.com/flutter/flutter.git
+Framework • revision 7ba05ddf9b (3 days ago) • 2026-12-04 15:16:04 -0800
+Engine • hash 30b324ad2b91dcbebcffcb12b29235730e06170e (revision 243fd89367) (4 days ago) • 2026-12-02 22:13:26.000Z
+Tools • Dart 3.14.2 • DevTools 2.61.0
+Resolving dependencies...
+Downloading packages...
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+1 package has newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+SHA256 pubspec.lock 6127DCF1048D1461037EA9C4DE3761E57E9FB0D46C34F4B6C573DC57AFCEAD84
+flutter analyze --no-pub
+Analyzing mvp...
+No issues found! (ran in 16.1s)
+flutter test --no-pub --reporter expanded --coverage
+00:00 +0: loading test/inventory_repository_test.dart
+00:00 +0: test/inventory_repository_test.dart: (setUpAll)
+00:00 +0: test/inventory_repository_test.dart: UJI-01 menolak SKU yang sama setelah normalisasi
+00:00 +1: test/inventory_repository_test.dart: FR-01 mengubah nama dan harga dengan identitas tetap
+00:00 +2: test/inventory_repository_test.dart: UJI-04 stok awal nol dan penerimaan menambah stok produk
+00:00 +3: test/inventory_repository_test.dart: FR-02 menolak jumlah nol dan tetap mempertahankan stok
+00:00 +4: test/inventory_repository_test.dart: (tearDownAll)
+00:05 +4: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:07 +5: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:07 +6: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:07 +7: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:07 +8: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:07 +9: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:07 +10: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:07 +11: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:07 +12: test/inventory_view_test.dart: UJI-02 mencari SKU, nama, dan menampilkan hasil kosong
+00:08 +13: test/sales_history_test.dart: riwayat membuka detail harga lama dan berpindah tanggal
+00:08 +14: test/sales_page_test.dart: keranjang menggabungkan produk dan mencegah simpan ganda
+00:08 +15: test/sales_page_test.dart: keranjang menggabungkan produk dan mencegah simpan ganda
+00:08 +16: test/sales_page_test.dart: keranjang menggabungkan produk dan mencegah simpan ganda
+00:10 +17: All tests passed!
