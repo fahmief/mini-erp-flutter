@@ -9,7 +9,9 @@ enum UserRole {
 
   bool allows(ErpPermission permission) => switch (permission) {
     ErpPermission.viewStock => true,
+    ErpPermission.viewPurchaseOrders => true,
     ErpPermission.viewSuppliers => this == admin || this == procurement,
+    ErpPermission.managePurchaseOrders => this == procurement,
     ErpPermission.receiveStock => this == admin || this == warehouse,
     ErpPermission.manageAccounts ||
     ErpPermission.manageMasterData ||
@@ -19,6 +21,8 @@ enum UserRole {
 
 enum ErpPermission {
   viewStock,
+  viewPurchaseOrders,
+  managePurchaseOrders,
   viewSuppliers,
   manageMasterData,
   receiveStock,

@@ -78,3 +78,17 @@ Pada 14 Desember 2026, `flutter analyze --no-pub` selesai tanpa temuan. Sebanyak
 | Regresi | Uji Master Data dengan migrasi dari skema 2 serta uji penerimaan, penjualan, dan riwayat pada database baru lulus dengan akun Admin yang sudah masuk. |
 
 APK debug reguler berhasil dipasang. Setelah Admin demo dibuat, proses aplikasi dihentikan dan dibuka kembali. Layar masuk tampil, Admin yang tersimpan bisa masuk, dan akunnya tersedia di daftar pengguna. [Log pengujian](bukti/login-dan-hak-akses.txt) · [Layar masuk](bukti/login-android.png) · [Daftar akun](bukti/akun-android.png)
+
+## Hasil V2-04 Purchase Order
+
+Pada 14 Desember 2026, `flutter analyze --no-pub` selesai tanpa temuan dan 28 tes lokal lulus. [Commit aplikasi](https://github.com/fahmief/mini-erp-flutter/commit/fdd7e4f52e1edac6958e8b02c829bc18e7868aa3)
+
+| Skenario | Hasil |
+| --- | --- |
+| UJI-14. Draf | PO dua barang bernilai Rp100.000. Mengubah jumlah kopi dari 10 ke 11 menghasilkan Rp108.000 pada nomor PO yang sama. Repository menolak pemasok atau barang nonaktif, barang duplikat, kuantitas nol, dan harga beli negatif. Kegagalan tulis detail membatalkan seluruh perubahan draf. |
+| UJI-15. Persetujuan | PO yang disetujui terkunci dan menyimpan identitas pemasok serta barang meskipun master diubah. Repository menolak persetujuan dengan revisi lama serta penyimpanan dari peran yang tidak berwenang. Gudang dapat membuka PO yang sudah disetujui. |
+| Migrasi dan persistensi Android | Upgrade skema 4 ke 5 mempertahankan akun serta master. PO `PO-000001` dengan dua detail, total Rp108.000, dan status `APPROVED` tetap terbaca setelah database dibuka ulang. Stok tetap 0 selama pemesanan dan persetujuan. |
+
+Uji perubahan snapshot pada UJI-15 mencakup data dokumen. Pencetakan PDF dijadwalkan pada V2-06.
+
+Tiga skenario integrasi lulus pada emulator Android API 24 x86_64. Skenario mencakup alur PO, regresi login, dan regresi penjualan serta riwayat. Alur PO juga lulus saat diulang pada kode akhir. APK debug berhasil dipasang dan dibuka pada emulator uji. [Log pengujian](bukti/purchase-order.txt)

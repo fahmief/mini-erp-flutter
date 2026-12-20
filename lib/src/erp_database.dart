@@ -6,6 +6,7 @@ import 'accounts.dart';
 import 'inventory.dart';
 import 'master_data.dart';
 import 'master_data_database.dart';
+import 'purchase_order_database.dart';
 import 'sales.dart';
 
 Future<Database> openErpDatabase({String? databasePath}) async {
@@ -13,7 +14,7 @@ Future<Database> openErpDatabase({String? databasePath}) async {
       databasePath ?? path.join(await getDatabasesPath(), 'mini_erp.db');
   return openDatabase(
     filename,
-    version: 4,
+    version: 5,
     onConfigure: (database) => database.execute('PRAGMA foreign_keys = ON'),
     onCreate: (database, _) async {
       await database.execute('''
@@ -38,11 +39,13 @@ Future<Database> openErpDatabase({String? databasePath}) async {
       await _createSalesTables(database);
       await addMasterDataSchema(database);
       await addAccountsSchema(database);
+      await addPurchaseOrderSchema(database);
     },
     onUpgrade: (database, oldVersion, _) async {
       if (oldVersion < 2) await _createSalesTables(database);
       if (oldVersion < 3) await addMasterDataSchema(database);
       if (oldVersion < 4) await addAccountsSchema(database);
+      if (oldVersion < 5) await addPurchaseOrderSchema(database);
     },
   );
 }

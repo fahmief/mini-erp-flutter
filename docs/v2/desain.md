@@ -134,3 +134,11 @@ Sesi berada di memori dan berakhir saat proses aplikasi berhenti atau pengguna k
 | Gudang | Lihat stok dan catat barang masuk. |
 
 Admin juga dapat mencatat barang masuk pada alur versi awal selama penerimaan PO masih dalam pengembangan. Repository memeriksa peran dari akun aktif di SQLite sebelum membaca data terbatas atau menyimpan perubahan. Pemeriksaan dan penulisan berada dalam transaksi yang sama untuk perubahan akun, master, barang masuk, dan penjualan.
+
+## Implementasi tahap Purchase Order
+
+Skema 5 menambahkan tabel pesanan dan detail. Nomor `PO-000001` dibentuk dari ID pesanan yang unik. Tanggal pesanan tersimpan sebagai tanggal kalender lokal. Repository menghitung total rupiah dari detail dan mencatat akun pembuat, akun penyetuju, serta waktu persetujuan.
+
+Pengadaan dapat mengubah dan menyetujui draf. Admin memiliki akses baca seluruh pesanan, sedangkan Gudang dapat membuka pesanan berstatus `APPROVED`. Daftar dapat dicari menurut nomor atau pemasok dan difilter menurut status yang tersedia bagi peran tersebut.
+
+Simpan draf dan setujui PO memeriksa peran, status, serta revisi dokumen dalam transaksi SQLite yang sama dengan penulisan. Persetujuan memvalidasi ulang pemasok dan produk, lalu menyimpan kode, nama, kontak pemasok, SKU, nama barang, dan satuan pada dokumen. Jumlah dan harga beli berasal dari draf yang disimpan. Penerimaan barang pada tahap berikutnya akan memakai detail yang sudah dikunci.

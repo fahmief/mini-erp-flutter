@@ -1,8 +1,8 @@
 # Mini ERP Toko Kecil
 
-Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Satu operator toko memakai aplikasi Flutter di Android untuk mencatat barang masuk dan penjualan, lalu memeriksa sisa stok dan riwayat transaksi.
+Proyek mata kuliah Framework Aplikasi Berorientasi Objek. Admin, Pengadaan, dan Gudang memakai aplikasi Flutter secara bergantian di satu perangkat Android untuk mengelola pembelian dan persediaan toko.
 
-**Status proyek** · Fitur MVP, Master Data, dan Login tersedia. Tiga peran lokal mengakses fitur sesuai tanggung jawabnya. Produk, barang masuk, penjualan, dan akun tersimpan di SQLite.
+**Status proyek** · Fitur MVP, Master Data, Login, dan Purchase Order tersedia. Petugas Pengadaan dapat membuat, mengubah, dan menyetujui pesanan multi-item.
 
 ## Menjalankan aplikasi
 
@@ -24,11 +24,13 @@ flutter run
 
 Jika ada beberapa perangkat Android, pilih satu dengan menambahkan `-d` dan ID dari hasil `flutter devices`. ID perangkat yang sedang menyala bisa berbeda setiap kali emulator dibuka.
 
-Jika aplikasi versi sebelumnya masih aktif lewat `flutter run`, tekan `q` di terminal lalu jalankan aplikasi lagi. Pembukaan aplikasi memigrasikan SQLite ke skema 4. Produk dari skema 1 atau 2 mendapat kategori Umum, satuan Pcs, dan stok minimum 0. Data master, penerimaan, dan penjualan yang sudah tersimpan bisa dibuka setelah masuk.
+Jika aplikasi versi sebelumnya masih aktif lewat `flutter run`, tekan `q` di terminal lalu jalankan aplikasi lagi. Pembukaan aplikasi memigrasikan SQLite ke skema 5. Produk dari skema 1 atau 2 mendapat kategori Umum, satuan Pcs, dan stok minimum 0. Data master, akun, penerimaan, dan penjualan yang sudah tersimpan bisa dibuka setelah masuk.
 
 Saat pertama kali membuka aplikasi dengan database tanpa akun, isi **Buat akun Admin** dengan nama, nama pengguna, dan kata sandi pribadi. Setelah masuk, pilih **Menu akun → Akun pengguna** untuk menambah akun Pengadaan dan Gudang, mengganti peran, atau mereset kata sandi. Pilih **Menu akun → Keluar** untuk berganti akun. [Peran pengguna](docs/v2/prd.md#peran-pengguna)
 
 Sebagai Admin, buka **Produk → Master data** untuk mengelola kategori, pemasok, dan gudang. Pilih kategori, satuan, serta stok minimum saat mengisi form produk. Pengaturan status aktif ada di formulir ubah. [Roadmap versi 2](docs/roadmap.md#lite-erp-flutter-versi-2)
+
+Masuk sebagai **Pengadaan**, ketuk ikon **Purchase Order** di bilah atas, lalu pilih **Buat PO**. Pilih satu pemasok, tanggal, dan isi jumlah serta harga beli tiap barang. Buka draf yang tersimpan untuk mengubah atau menyetujuinya. Admin dapat membaca semua PO. Gudang dapat membuka PO yang sudah disetujui.
 
 Tambah produk dari tab **Produk**, lalu catat penerimaan di **Stok**. Di tab **Penjualan**, pilih **Tambah ke keranjang**, isi jumlah jual, lalu pilih **Simpan penjualan**. Aplikasi menampilkan nomor transaksi saat berhasil. Buka **Stok** untuk memeriksa jumlah terjual dan sisanya.
 

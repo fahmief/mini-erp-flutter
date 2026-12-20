@@ -81,7 +81,7 @@ class _SalesPageState extends State<SalesPage> {
       setState(() {
         _cart.clear();
         _confirmation =
-            'Penjualan #${sale.id} tersimpan · ${_formatTotal(sale.total)}';
+            'Penjualan #${sale.id} tersimpan · ${rupiahTotal(sale.total)}';
       });
     } on ErpInputException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -215,7 +215,7 @@ class _SalesPageState extends State<SalesPage> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        _formatTotal(
+                        rupiahTotal(
                           totalSaleItems(rows.map((row) => row.item)),
                         ),
                         style: theme.textTheme.titleLarge,
@@ -313,13 +313,4 @@ class _CartItemDialogState extends State<_CartItemDialog> {
       ],
     );
   }
-}
-
-String _formatTotal(BigInt amount) {
-  if (amount.isValidInt) return rupiah(amount.toInt());
-  final groups = amount.toString().replaceAll(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    '.',
-  );
-  return 'Rp$groups';
 }

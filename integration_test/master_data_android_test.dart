@@ -61,7 +61,7 @@ void main() {
       () async => database,
       accounts.requirePermission,
     );
-    expect(await database.getVersion(), 4);
+    expect(await database.getVersion(), 5);
     expect(await database.rawQuery('PRAGMA foreign_key_check'), isEmpty);
     await tester.pumpWidget(
       MiniErpApp(
