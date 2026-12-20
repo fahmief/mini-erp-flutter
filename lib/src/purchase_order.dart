@@ -1,5 +1,7 @@
 import 'master_data.dart';
 
+String purchaseOrderNumber(int id) => 'PO-${id.toString().padLeft(6, '0')}';
+
 enum PurchaseStatus {
   draft('DRAFT', 'Draf'),
   approved('APPROVED', 'Disetujui'),
@@ -55,7 +57,7 @@ class PurchaseOrder {
   final DateTime? approvedAt;
   final List<PurchaseLine> lines;
 
-  String get number => 'PO-${id.toString().padLeft(6, '0')}';
+  String get number => purchaseOrderNumber(id);
   BigInt get total =>
       lines.fold(BigInt.zero, (sum, line) => sum + line.input.subtotal);
 }

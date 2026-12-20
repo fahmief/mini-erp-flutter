@@ -213,6 +213,46 @@ void main() {
     },
   );
 
+  test(
+    'UJI-20 riwayat GR memakai tanggal inklusif dan filter gudang',
+    () async {
+      final first = await makeOrder();
+      await receive(first);
+      final second = await makeOrder();
+      await receipts.receive(
+        orderId: second.id,
+        warehouseId: otherWarehouse,
+        date: DateTime.parse(date).add(const Duration(days: 1)),
+        quantities: orderedQuantities(second),
+      );
+      await inventory.updateProduct(
+        productId: 1,
+        name: 'Kopi Baru',
+        sellingPrice: 15000,
+      );
+      final today = DateTime.parse(date);
+      final tomorrow = DateTime(today.year, today.month, today.day + 1);
+      final current = await receipts.listReceipts(start: today, end: today);
+      expect(current.single.orderNumber, first.number);
+      expect(current.single.items.first.name, 'Kopi Bubuk');
+      expect(current.single.items.map((item) => item.quantity), [10, 5]);
+      expect(
+        await receipts.listReceipts(
+          start: today,
+          end: today,
+          warehouseId: otherWarehouse,
+        ),
+        isEmpty,
+      );
+      final ranged = await receipts.listReceipts(start: today, end: tomorrow);
+      expect(ranged.map((entry) => entry.orderNumber), [
+        second.number,
+        first.number,
+      ]);
+      expect(ranged.first.warehouseName, 'Gudang Cadangan');
+    },
+  );
+
   test('UJI-24 upgrade skema 5 menjaga PO dan asal mutasi lama', () async {
     final folder = await Directory.systemTemp.createTemp('erp_v5_');
     final file = path.join(folder.path, 'legacy.db');

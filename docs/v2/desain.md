@@ -150,3 +150,9 @@ Skema 6 memindahkan penjualan lama ke Gudang Utama dan membuat mutasi dari detai
 Gudang menerima PO yang disetujui dengan jumlah fisik yang cocok di seluruh baris. Satu transaksi menyimpan GR, detail, mutasi masuk dan perubahan status ke `COMPLETED`. Batasan unik pada referensi PO menolak penerimaan ganda. Detail GR merujuk identitas barang yang dikunci saat persetujuan PO.
 
 Ringkasan dan checkout membaca `stock_movements` melalui proyeksi saldo yang sama. Kartu mutasi menampilkan transaksi masuk dan keluar untuk produk di satu gudang, termasuk dokumen barang masuk sebelum skema 6. Gudang nonaktif masih dapat diperiksa dari tab Stok. Penjualan dan GR baru memerlukan gudang aktif.
+
+## Implementasi laporan
+
+PDF memakai snapshot pesanan yang sudah disetujui, termasuk identitas pemasok dan produk saat persetujuan. Paket Dart `pdf` membuat dokumen secara lokal dengan font Roboto dari aset aplikasi. Paket `printing` merender pratinjau dan membuka dialog cetak Android yang menyediakan penyimpanan PDF. Admin dan Pengadaan dapat membuka PDF untuk pesanan disetujui atau selesai. [Dokumentasi pdf](https://pub.dev/packages/pdf) · [Dokumentasi printing](https://pub.dev/packages/printing)
+
+Riwayat GR menyaring data berdasarkan tanggal terima dan gudang. Rentang mencakup tanggal awal sampai akhir. Admin dan Gudang dapat membaca identitas PO, pemasok, tujuan gudang, serta baris yang berasal dari snapshot pesanan.

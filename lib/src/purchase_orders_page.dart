@@ -9,6 +9,7 @@ import 'inventory_pages.dart';
 import 'master_data.dart';
 import 'purchase_order.dart';
 import 'purchase_order_editor.dart';
+import 'purchase_order_pdf.dart';
 import 'purchase_orders_view_model.dart';
 
 class PurchaseOrdersPage extends StatefulWidget {
@@ -17,6 +18,7 @@ class PurchaseOrdersPage extends StatefulWidget {
     required this.repository,
     required this.canEdit,
     required this.approvedOnly,
+    required this.canOpenPdf,
     this.receipts,
     this.warehouses = const [],
   });
@@ -24,6 +26,7 @@ class PurchaseOrdersPage extends StatefulWidget {
   final PurchaseOrderRepository repository;
   final bool canEdit;
   final bool approvedOnly;
+  final bool canOpenPdf;
   final GoodsReceiptRepository? receipts;
   final List<MasterDataRecord> warehouses;
 
@@ -146,6 +149,7 @@ class _PurchaseOrdersPageState extends State<PurchaseOrdersPage> {
                                   order: order,
                                   model: _model,
                                   canEdit: widget.canEdit,
+                                  canOpenPdf: widget.canOpenPdf,
                                   warehouses: widget.warehouses,
                                 ),
                               ),
@@ -168,12 +172,14 @@ class _PurchaseOrderDetail extends StatelessWidget {
     required this.order,
     required this.model,
     required this.canEdit,
+    required this.canOpenPdf,
     required this.warehouses,
   });
 
   final PurchaseOrder order;
   final PurchaseOrdersViewModel model;
   final bool canEdit;
+  final bool canOpenPdf;
   final List<MasterDataRecord> warehouses;
 
   Future<void> _receive(BuildContext context) async {
@@ -292,6 +298,19 @@ class _PurchaseOrderDetail extends StatelessWidget {
                       onPressed: () => _receive(context),
                       icon: const Icon(Icons.move_to_inbox_outlined),
                       label: const Text('Terima barang'),
+                    ),
+                  ),
+                if (canOpenPdf && order.status != PurchaseStatus.draft)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 20),
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => PurchaseOrderPdfPage(order: order),
+                        ),
+                      ),
+                      icon: const Icon(Icons.picture_as_pdf_outlined),
+                      label: const Text('Buka PDF PO'),
                     ),
                   ),
               ],

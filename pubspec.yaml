@@ -1,7 +1,7 @@
 name: mini_erp_toko
 description: Mini ERP Flutter untuk produk, persediaan, dan penjualan toko kecil.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.12.0
@@ -13,6 +13,8 @@ dependencies:
   intl: ^0.20.2
   material_ui: ^1.12.0
   path: ^1.9.1
+  pdf: ^3.14.0
+  printing: ^5.16.0
   sqflite: ^2.4.6
 
 dev_dependencies:
@@ -25,3 +27,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/
